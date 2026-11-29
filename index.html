@@ -271,7 +271,7 @@
     .cal-day {
       border: 1px solid var(--line);
       border-radius: 10px;
-      min-height: 58px;
+      min-height: 64px;
       padding: 6px;
       background: #fff;
       cursor: pointer;
@@ -279,12 +279,15 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: flex-start;
+      text-align: left;
     }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.today { border-color: var(--primary); background: var(--primary-soft); }
     .cal-day.selected { outline: 2px solid var(--primary); }
+    .cal-day.all-done { border-color: #86efac; background: #f0fdf4; }
     .cal-num { font-size: 12px; font-weight: 700; }
-    .cal-mark { font-size: 10px; color: var(--primary); font-weight: 600; }
+    .cal-mark { font-size: 10px; color: var(--primary); font-weight: 600; line-height: 1.25; word-break: break-word; }
+    .cal-mark.all-done-text { color: #15803d; }
     .cal-detail {
       margin-top: 14px;
       padding: 12px 14px;
@@ -294,7 +297,7 @@
     }
     .detail-cols {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-top: 8px;
     }
@@ -583,6 +586,7 @@
 
     function saveState() {
       normalizeOrder();
+      syncDaySnapshot(todayStr());
       try {
         writeStorageRaw(JSON.stringify(state));
       } catch (e) {}
@@ -652,6 +656,19 @@
       render();
     }
 
+    function computeCategoryCompletion() {
+      normalizeOrder();
+      const activeCats = state.categoryOrder.filter((cat) =>
+        state.tasks.some((t) => t.category === cat)
+      );
+      const completedCategories = activeCats.filter((cat) => {
+        const items = state.tasks.filter((t) => t.category === cat);
+        return items.length > 0 && items.every((t) => t.checked);
+      });
+      const allCategoriesDone = activeCats.length > 0 && completedCategories.length === activeCats.length;
+      return { activeCats, completedCategories, allCategoriesDone };
+    }
+
     function syncDaySnapshot(dateKey) {
       const done = state.tasks
         .filter((t) => t.checked)
@@ -668,7 +685,13 @@
           category: t.category,
           cycle: t.cycle
         }));
-      state.dailyHistory[dateKey] = { done, undone };
+      const { completedCategories, allCategoriesDone } = computeCategoryCompletion();
+      state.dailyHistory[dateKey] = {
+        done,
+        undone,
+        completedCategories,
+        allCategoriesDone
+      };
     }
 
     function getCategoryColor(categoryName) {
@@ -1101,6 +1124,21 @@
       renderCalendar();
     }
 
+    function formatCategoryMark(completedCats, allDone, doneCnt, logCnt) {
+      if (allDone) {
+        return logCnt > 0 ? `전 카테고리 완료 · 로그 ${logCnt}` : "전 카테고리 완료";
+      }
+      if (Array.isArray(completedCats) && completedCats.length > 0) {
+        const first = completedCats[0];
+        const extra = completedCats.length - 1;
+        return extra > 0 ? `${first} 외 ${extra}개 완료` : `${first} 완료`;
+      }
+      if (doneCnt > 0 || logCnt > 0) {
+        return `완료 ${doneCnt} · 로그 ${logCnt}`;
+      }
+      return "";
+    }
+
     function renderCalendar() {
       const titleEl = document.getElementById("calMonthTitle");
       const gridEl = document.getElementById("calGrid");
@@ -1114,6 +1152,7 @@
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
       const today = todayStr();
+      const liveCatInfo = computeCategoryCompletion();
 
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement("div");
@@ -1126,15 +1165,23 @@
         const hist = state.dailyHistory[dateKey];
         const doneCnt = hist ? hist.done.length : (dateKey === today ? state.tasks.filter((t) => t.checked).length : 0);
         const logCnt = (state.logs[dateKey] || []).length;
+        const completedCats = dateKey === today
+          ? liveCatInfo.completedCategories
+          : (hist && Array.isArray(hist.completedCategories) ? hist.completedCategories : []);
+        const allDone = dateKey === today
+          ? liveCatInfo.allCategoriesDone
+          : Boolean(hist && hist.allCategoriesDone);
+        const markText = formatCategoryMark(completedCats, allDone, doneCnt, logCnt);
 
         const cell = document.createElement("div");
         cell.className = "cal-day";
         if (dateKey === today) cell.classList.add("today");
         if (dateKey === selectedDate) cell.classList.add("selected");
+        if (allDone) cell.classList.add("all-done");
 
         cell.innerHTML = `
           <span class="cal-num">${day}</span>
-          <span class="cal-mark">${doneCnt > 0 || logCnt > 0 ? `완료 ${doneCnt} · 로그 ${logCnt}` : ""}</span>
+          <span class="cal-mark${allDone ? " all-done-text" : ""}">${markText}</span>
         `;
         cell.onclick = () => selectCalendarDate(dateKey);
         gridEl.appendChild(cell);
@@ -1143,9 +1190,11 @@
       const snap = selectedDate === today
         ? {
             done: state.tasks.filter((t) => t.checked),
-            undone: state.tasks.filter((t) => !t.checked)
+            undone: state.tasks.filter((t) => !t.checked),
+            completedCategories: liveCatInfo.completedCategories,
+            allCategoriesDone: liveCatInfo.allCategoriesDone
           }
-        : (state.dailyHistory[selectedDate] || { done: [], undone: [] });
+        : (state.dailyHistory[selectedDate] || { done: [], undone: [], completedCategories: [], allCategoriesDone: false });
 
       const doneHtml = snap.done.length
         ? snap.done.map((x) => `<li>[${x.category}] ${x.title}${x.memo ? ` (${x.memo})` : ""}</li>`).join("")
@@ -1155,9 +1204,20 @@
         ? snap.undone.map((x) => `<li>[${x.category}] ${x.title}</li>`).join("")
         : `<li class="muted">미완료 항목 없음</li>`;
 
+      const catList = Array.isArray(snap.completedCategories) ? snap.completedCategories : [];
+      const catDoneHtml = snap.allCategoriesDone
+        ? `<div class="muted" style="color:#15803d; font-weight:600; margin-top:6px;">전 카테고리 완료 (${catList.join(", ")})</div>`
+        : (catList.length
+            ? `<ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${catList.map((c) => `<li>${c} 완료</li>`).join("")}</ul>`
+            : `<div class="muted" style="margin-top:6px;">완료된 카테고리 없음</div>`);
+
       detailEl.innerHTML = `
         <strong>${selectedDate} 상세 보기</strong>
         <div class="detail-cols">
+          <div>
+            <div class="muted"><strong>카테고리 완료 (${catList.length})</strong></div>
+            ${catDoneHtml}
+          </div>
           <div>
             <div class="muted"><strong>한 일 (${snap.done.length})</strong></div>
             <ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${doneHtml}</ul>
