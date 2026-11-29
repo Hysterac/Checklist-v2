@@ -24,7 +24,96 @@
       background: var(--bg);
       color: var(--text);
     }
-    .wrap { max-width: 940px; margin: 0 auto; }
+    .page-layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 940px;
+    }
+    .side-memo-wrap {
+      flex: 0 0 320px;
+      position: sticky;
+      top: 20px;
+      transition: flex-basis 0.18s ease, width 0.18s ease;
+    }
+    .side-memo-wrap.collapsed {
+      flex: 0 0 auto;
+      width: auto;
+    }
+    .side-memo-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .side-memo-wrap.collapsed .side-memo-panel {
+      padding: 10px 12px;
+    }
+    .side-memo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .side-memo-wrap.collapsed .side-memo-body {
+      display: none;
+    }
+    .side-memo-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .side-memo-textarea {
+      width: 100%;
+      min-height: 300px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-family: inherit;
+      background: #fafcff;
+      color: var(--text);
+    }
+    .side-memo-textarea:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .side-memo-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 1080px) {
+      .page-layout {
+        flex-direction: column;
+        max-width: 940px;
+      }
+      .wrap {
+        width: 100%;
+        max-width: none;
+      }
+      .side-memo-wrap,
+      .side-memo-wrap.collapsed {
+        position: static;
+        width: 100%;
+        flex: none;
+      }
+      .side-memo-textarea {
+        min-height: 180px;
+      }
+    }
     .panel {
       background: var(--card);
       border: 1px solid var(--line);
@@ -348,89 +437,116 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="top-row">
-        <div>
-          <h2 style="margin:0;">게임 숙제 &amp; 루틴 체크리스트</h2>
-          <div class="badge-group">
-            <span class="badge" id="dateBadge"></span>
-            <span class="badge" id="weekBadge"></span>
-            <span class="badge" id="profileBadge"></span>
-            <span class="badge" id="progressBadge"></span>
-          </div>
-        </div>
-        <div class="cat-actions">
-          <button class="mini-btn" onclick="toggleCatManager()">카테고리 관리</button>
-          <button class="mini-btn" onclick="manualResetCheck()">초기화 점검</button>
-          <button class="danger-btn" onclick="resetCurrentData()">전체 초기화</button>
-          <button class="mini-btn" id="undoResetBtn" style="display:none;" onclick="undoResetData()">직전 상태 되돌리기</button>
-          <button class="accent-btn" onclick="downloadReportTxt()">기록 다운로드(.txt)</button>
-          <button class="mini-btn" onclick="exportData()">백업(.json)</button>
-          <button class="mini-btn" onclick="importData()">복원</button>
-        </div>
-      </div>
-
-      <div class="sub-bar">
-        <div class="cat-actions">
-          <span class="muted"><strong>내 설정/기록 프로필:</strong></span>
-          <input id="profileInput" placeholder="닉네임 (비우면 기본)" style="padding:6px 10px; font-size:13px; width:165px;" />
-          <button class="mini-btn" onclick="applyProfile()">적용/불러오기</button>
-          <button class="mini-btn" onclick="clearProfile()">기본으로</button>
-        </div>
-        <div class="cat-actions">
-          <button class="mini-btn" id="hideDoneBtn" onclick="toggleHideDone()">완료 숨기기</button>
-        </div>
-      </div>
-
-      <div class="controls">
-        <input id="catInput" placeholder="카테고리 (예: 아주르 프로밀리아)" value="아주르 프로밀리아" />
-        <input id="catColorInput" type="color" value="#2563eb" title="카테고리 색상 선택" />
-        <select id="cycleSelect">
-          <option value="daily">일일 (매일 자정 초기화)</option>
-          <option value="weekly">주간 (월요일 초기화)</option>
-          <option value="weekday">요일 (매일 자정 초기화)</option>
-        </select>
-        <input id="taskInput" placeholder="새 숙제/루틴 입력 (Enter로 추가)..." style="flex:1; min-width:180px;" />
-        <button class="primary" onclick="addTask()">+ 추가</button>
-      </div>
-
-      <div id="catManagerBox" class="cat-manager-box">
+  <div class="page-layout">
+    <div class="wrap">
+      <div class="panel">
         <div class="top-row">
-          <strong>카테고리 관리 (색상 지정 · 이름 변경 · 새 카테고리 추가)</strong>
+          <div>
+            <h2 style="margin:0;">게임 숙제 &amp; 루틴 체크리스트</h2>
+            <div class="badge-group">
+              <span class="badge" id="dateBadge"></span>
+              <span class="badge" id="weekBadge"></span>
+              <span class="badge" id="profileBadge"></span>
+              <span class="badge" id="progressBadge"></span>
+            </div>
+          </div>
           <div class="cat-actions">
-            <input id="newCatName" placeholder="새 카테고리 이름" style="padding:6px 10px; font-size:13px;" />
-            <input id="newCatColor" type="color" value="#16a34a" title="새 카테고리 색상" />
-            <button class="mini-btn" onclick="createCategory()">카테고리 추가</button>
+            <button class="mini-btn" onclick="toggleCatManager()">카테고리 관리</button>
+            <button class="mini-btn" onclick="manualResetCheck()">초기화 점검</button>
+            <button class="danger-btn" onclick="resetCurrentData()">전체 초기화</button>
+            <button class="mini-btn" id="undoResetBtn" style="display:none;" onclick="undoResetData()">직전 상태 되돌리기</button>
+            <button class="accent-btn" onclick="downloadReportTxt()">기록 다운로드(.txt)</button>
+            <button class="mini-btn" onclick="exportData()">백업(.json)</button>
+            <button class="mini-btn" onclick="importData()">복원</button>
           </div>
         </div>
-        <div id="catManagerList"></div>
+
+        <div class="sub-bar">
+          <div class="cat-actions">
+            <span class="muted"><strong>내 설정/기록 프로필:</strong></span>
+            <input id="profileInput" placeholder="닉네임 (비우면 기본)" style="padding:6px 10px; font-size:13px; width:165px;" />
+            <button class="mini-btn" onclick="applyProfile()">적용/불러오기</button>
+            <button class="mini-btn" onclick="clearProfile()">기본으로</button>
+          </div>
+          <div class="cat-actions">
+            <button class="mini-btn" id="hideDoneBtn" onclick="toggleHideDone()">완료 숨기기</button>
+            <button class="mini-btn" id="topMemoToggleBtn" onclick="toggleSideMemo()">오른쪽 메모장</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <input id="catInput" placeholder="카테고리 (예: 아주르 프로밀리아)" value="아주르 프로밀리아" />
+          <input id="catColorInput" type="color" value="#2563eb" title="카테고리 색상 선택" />
+          <select id="cycleSelect">
+            <option value="daily">일일 (매일 자정 초기화)</option>
+            <option value="weekly">주간 (월요일 초기화)</option>
+            <option value="weekday">요일 (매일 자정 초기화)</option>
+          </select>
+          <input id="taskInput" placeholder="새 숙제/루틴 입력 (Enter로 추가)..." style="flex:1; min-width:180px;" />
+          <button class="primary" onclick="addTask()">+ 추가</button>
+        </div>
+
+        <div id="catManagerBox" class="cat-manager-box">
+          <div class="top-row">
+            <strong>카테고리 관리 (색상 지정 · 이름 변경 · 새 카테고리 추가)</strong>
+            <div class="cat-actions">
+              <input id="newCatName" placeholder="새 카테고리 이름" style="padding:6px 10px; font-size:13px;" />
+              <input id="newCatColor" type="color" value="#16a34a" title="새 카테고리 색상" />
+              <button class="mini-btn" onclick="createCategory()">카테고리 추가</button>
+            </div>
+          </div>
+          <div id="catManagerList"></div>
+        </div>
+
+        <p class="muted" style="margin:10px 0 0;">
+          <strong>⋮⋮ 핸들 드래그</strong>로 카테고리·항목 순서 변경 · <strong>접기/펴기</strong>로 카테고리 접기 · <strong>Enter</strong>로 바로 추가 · 오른쪽 접이식 메모장 지원
+        </p>
+        <div id="storageStatus" class="status-note"></div>
       </div>
 
-      <p class="muted" style="margin:10px 0 0;">
-        <strong>⋮⋮ 핸들 드래그</strong>로 카테고리·항목 순서 변경 · <strong>접기/펴기</strong>로 카테고리 접기 · <strong>Enter</strong>로 바로 추가 · 달력 색깔 원 안 <strong>일/주</strong>로 일일·주간 완료 구분
-      </p>
-      <div id="storageStatus" class="status-note"></div>
-    </div>
+      <div id="board"></div>
 
-    <div id="board"></div>
-
-    <div class="panel">
-      <div class="cal-head">
-        <button class="mini-btn" onclick="moveMonth(-1)">◀ 이전 달</button>
-        <strong id="calMonthTitle"></strong>
-        <button class="mini-btn" onclick="moveMonth(1)">다음 달 ▶</button>
+      <div class="panel">
+        <div class="cal-head">
+          <button class="mini-btn" onclick="moveMonth(-1)">◀ 이전 달</button>
+          <strong id="calMonthTitle"></strong>
+          <button class="mini-btn" onclick="moveMonth(1)">다음 달 ▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-detail" id="calDetail"></div>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-detail" id="calDetail"></div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px;">날짜별 기록 로그</h3>
+        <div id="logBox" class="muted">오늘 기록된 로그가 없습니다.</div>
+      </div>
     </div>
 
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">날짜별 기록 로그</h3>
-      <div id="logBox" class="muted">오늘 기록된 로그가 없습니다.</div>
-    </div>
+    <aside class="side-memo-wrap" id="sideMemoWrap" aria-label="개별 메모장">
+      <div class="side-memo-panel">
+        <div class="side-memo-head">
+          <strong style="font-size:15px;">📝 개별 메모장</strong>
+          <button class="mini-btn" id="sideMemoCollapseBtn" onclick="toggleSideMemo()">◀ 접기</button>
+        </div>
+        <div class="side-memo-body">
+          <div class="muted" style="margin-bottom:8px;">
+            입력 즉시 자동 저장됩니다 · <span id="sideMemoProfileText">기본</span>
+          </div>
+          <textarea
+            id="sideMemoTextarea"
+            class="side-memo-textarea"
+            placeholder="파티 메모, 교환 계획, 주간 체크 메모 등 자유롭게 적어두세요..."
+          ></textarea>
+          <div class="side-memo-footer">
+            <span class="muted" id="sideMemoCount">0자</span>
+            <button class="danger-btn" onclick="clearSideMemo()">메모 비우기</button>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
-<script>
+
+  <script>
     const BASE_STORAGE_KEY = "game_routine_checklist_v1";
     const PROFILE_SESSION_KEY = "game_routine_checklist_profile_v1";
     const SNAPSHOT_PREFIX = "game_routine_checklist_snap_v1";
@@ -451,6 +567,7 @@
 
     let hideDone = false;
     let collapsedCategories = {};
+    let sideMemoCollapsed = false;
 
     function sanitizeProfile(raw) {
       return (raw || "")
@@ -515,6 +632,8 @@
           "아주르 프로밀리아": "#2563eb"
         },
         collapsedCategories: {},
+        sideMemo: "",
+        sideMemoCollapsed: false,
         tasks: [
           { id: 1, category: "아주르 프로밀리아", cycle: "daily", title: "일일 의뢰 완료", checked: false, memo: "" },
           { id: 2, category: "아주르 프로밀리아", cycle: "daily", title: "일일 필드 소모", checked: false, memo: "" },
@@ -595,6 +714,7 @@
 
     let state = loadState();
     collapsedCategories = { ...(state.collapsedCategories || {}) };
+    sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth(); // 0 ~ 11
     let selectedDate = todayStr();
@@ -624,6 +744,10 @@
         if (!merged.collapsedCategories || typeof merged.collapsedCategories !== "object") {
           merged.collapsedCategories = {};
         }
+        if (typeof merged.sideMemo !== "string") {
+          merged.sideMemo = "";
+        }
+        merged.sideMemoCollapsed = Boolean(merged.sideMemoCollapsed);
         if (!merged.logs || typeof merged.logs !== "object") merged.logs = {};
         if (!merged.dailyHistory || typeof merged.dailyHistory !== "object") merged.dailyHistory = {};
         return merged;
@@ -635,6 +759,7 @@
     function saveState() {
       normalizeOrder();
       state.collapsedCategories = { ...collapsedCategories };
+      state.sideMemoCollapsed = Boolean(sideMemoCollapsed);
       syncDaySnapshot(todayStr());
       try {
         writeStorageRaw(JSON.stringify(state));
@@ -666,6 +791,7 @@
       saveUndoSnapshot();
       state = defaultState();
       collapsedCategories = { ...(state.collapsedCategories || {}) };
+      sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
       recordLog("전체 초기화", "기본 상태로 복귀");
       saveState();
       render();
@@ -678,6 +804,7 @@
         const parsed = JSON.parse(raw);
         state = { ...defaultState(), ...parsed };
         collapsedCategories = { ...(state.collapsedCategories || {}) };
+        sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
         clearUndoSnapshot();
         recordLog("직전 초기화 되돌리기", "이전 상태 복원 완료");
         saveState();
@@ -691,6 +818,7 @@
       inputEl.value = clean;
       state = loadState();
       collapsedCategories = { ...(state.collapsedCategories || {}) };
+      sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
       saveState();
       render();
     }
@@ -700,6 +828,7 @@
       document.getElementById("profileInput").value = "";
       state = loadState();
       collapsedCategories = { ...(state.collapsedCategories || {}) };
+      sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
       saveState();
       render();
     }
@@ -715,6 +844,52 @@
       render();
     }
 
+    function toggleSideMemo() {
+      sideMemoCollapsed = !sideMemoCollapsed;
+      saveState();
+      renderSideMemo();
+    }
+
+    function updateSideMemoCount() {
+      const countEl = document.getElementById("sideMemoCount");
+      if (!countEl) return;
+      const len = (state.sideMemo || "").length;
+      countEl.textContent = `${len}자`;
+    }
+
+    function clearSideMemo() {
+      if (!(state.sideMemo || "").trim()) return;
+      if (!confirm("오른쪽 개별 메모장 내용을 모두 지울까요?")) return;
+      state.sideMemo = "";
+      recordLog("개별 메모장", "내용 비움");
+      saveState();
+      renderSideMemo();
+    }
+
+    function renderSideMemo() {
+      const wrap = document.getElementById("sideMemoWrap");
+      const collapseBtn = document.getElementById("sideMemoCollapseBtn");
+      const topBtn = document.getElementById("topMemoToggleBtn");
+      const textarea = document.getElementById("sideMemoTextarea");
+      const profileText = document.getElementById("sideMemoProfileText");
+      if (!wrap || !collapseBtn || !textarea) return;
+
+      wrap.classList.toggle("collapsed", sideMemoCollapsed);
+      collapseBtn.textContent = sideMemoCollapsed ? "▶ 메모장 펴기" : "◀ 접기";
+      if (topBtn) {
+        topBtn.classList.toggle("active", !sideMemoCollapsed);
+        topBtn.textContent = sideMemoCollapsed ? "오른쪽 메모장 열기" : "오른쪽 메모장 닫기";
+      }
+      if (document.activeElement !== textarea) {
+        textarea.value = state.sideMemo || "";
+      }
+      if (profileText) {
+        const p = getActiveProfile();
+        profileText.textContent = p ? `프로필 '${p}'` : "기본";
+      }
+      updateSideMemoCount();
+    }
+
     function isDailyCycle(cycle) {
       return cycle === "daily" || cycle === "weekday";
     }
@@ -725,7 +900,6 @@
         state.tasks.some((t) => t.category === cat)
       );
 
-      // 카테고리별 일일(daily/weekday) 및 주간(weekly) 완료 여부를 각각 계산
       const cycleOrbs = [];
       const completedCategories = [];
 
@@ -1085,6 +1259,13 @@
         lines.push("");
       });
 
+      if ((state.sideMemo || "").trim()) {
+        lines.push("----------------------------------------");
+        lines.push("개별 메모장");
+        lines.push(state.sideMemo);
+        lines.push("");
+      }
+
       const todayLogs = state.logs[nowStr] || [];
       lines.push("----------------------------------------");
       lines.push(`오늘 로그 (${todayLogs.length}건)`);
@@ -1135,9 +1316,14 @@
             if (!state.collapsedCategories || typeof state.collapsedCategories !== "object") {
               state.collapsedCategories = {};
             }
+            if (typeof state.sideMemo !== "string") {
+              state.sideMemo = "";
+            }
+            state.sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
             if (!state.logs || typeof state.logs !== "object") state.logs = {};
             if (!state.dailyHistory || typeof state.dailyHistory !== "object") state.dailyHistory = {};
             collapsedCategories = { ...state.collapsedCategories };
+            sideMemoCollapsed = Boolean(state.sideMemoCollapsed);
             normalizeOrder();
             saveState();
             render();
@@ -1641,6 +1827,7 @@
 
       renderCatManager();
       renderCalendar();
+      renderSideMemo();
       updateStorageStatusText();
 
       const logBox = document.getElementById("logBox");
@@ -1662,6 +1849,12 @@
         e.preventDefault();
         addTask();
       }
+    });
+
+    document.getElementById("sideMemoTextarea").addEventListener("input", (e) => {
+      state.sideMemo = e.target.value;
+      updateSideMemoCount();
+      saveState();
     });
 
     render();
