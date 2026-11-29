@@ -4,981 +4,1463 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>게임 루틴 &amp; 숙제 체크리스트 v2</title>
+  <title>게임 숙제 &amp; 루틴 체크리스트</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --surface: #171d28;
-      --surface-2: #1e2635;
-      --border: #2c374d;
-      --text: #eef2f8;
-      --muted: #9aa7bd;
-      --accent: #4f8cff;
-      --accent-soft: rgba(79, 140, 255, 0.14);
-      --ok: #29b473;
-      --warn: #f0a43b;
-      --danger: #e25555;
-      --font-scale: 1;
-      --radius: 12px;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --soft-btn: #f8fafc;
     }
-
-    body.large-text {
-      --font-scale: 1.14;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px 14px 48px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      font-size: calc(15px * var(--font-scale));
-      line-height: 1.5;
     }
-
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+    .wrap { max-width: 940px; margin: 0 auto; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
       margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-
-    header.card {
+    .top-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
-
-    h1 {
-      margin: 0 0 4px;
-      font-size: calc(20px * var(--font-scale));
-    }
-
-    .sub {
-      margin: 0;
-      color: var(--muted);
-      font-size: calc(13px * var(--font-scale));
-    }
-
-    .status-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: calc(12.5px * var(--font-scale));
-      color: var(--muted);
-    }
-
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
+      display: inline-block;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .badge.ok {
-      border-color: rgba(41, 180, 115, 0.45);
-      color: #7ee2b0;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input[type="text"],
-    textarea {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-family: inherit;
-      font-size: calc(14px * var(--font-scale));
-    }
-
-    input[type="text"]:focus,
-    textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
-
-    button {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: calc(13.5px * var(--font-scale));
-      cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease;
-    }
-
-    button:hover {
-      background: #273247;
-      border-color: #3d4d6b;
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
       font-weight: 600;
     }
-
-    button.primary:hover {
-      background: #3d7bf0;
-    }
-
-    button.danger {
-      border-color: rgba(226, 85, 85, 0.5);
-      color: #ff9c9c;
-    }
-
-    button.danger:hover {
-      background: rgba(226, 85, 85, 0.16);
-    }
-
-    button.active-toggle {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #9ec0ff;
-    }
-
-    .profile-bar {
+    .controls {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="color"] {
+      padding: 3px 5px;
+      width: 44px;
+      height: 36px;
+      cursor: pointer;
+    }
+    button { cursor: pointer; font-weight: 600; transition: all 0.15s ease; }
+    button:hover { filter: brightness(0.97); }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.mini-btn {
+      background: var(--soft-btn);
+      border-color: #cbd5e1;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    button.mini-btn.active {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+    button.accent-btn {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    button.danger-btn {
+      background: #fff5f5;
+      border-color: #fecaca;
+      color: #dc2626;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    .cat-manager-box {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .cat-manager-box.open { display: block; }
+    .cat-manage-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #eef2f6;
+      border-radius: 10px;
+      margin-top: 8px;
+      background: #fafcff;
+    }
+    .cat-box {
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--cat-color, #2563eb);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cat-box.dragging {
+      opacity: 0.55;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+    .cat-box.drag-over-cat {
+      border-top: 3px solid var(--primary);
+      background: #f8fbff;
+    }
+    .cat-box.drag-target-items {
+      outline: 2px dashed var(--cat-color, #2563eb);
+      background: #fcfdff;
+    }
+    .cat-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .cat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+      line-height: 1;
+    }
+    .drag-handle:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    .cat-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cat-color, #2563eb);
+      display: inline-block;
+    }
+    .cat-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .cat-count {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .cat-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .item-list { min-height: 12px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #f1f5f9;
+      background: #fafcff;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .item-row.dragging {
+      opacity: 0.5;
+      background: #eff6ff;
+    }
+    .item-row.drag-over-item {
+      border-top: 2px solid var(--primary);
+      background: #f0f7ff;
+    }
+    .item-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .item-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--cat-color, #2563eb);
+      cursor: pointer;
+    }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+    .cycle-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--cat-color, #2563eb) 12%, #ffffff);
+      color: var(--cat-color, #2563eb);
+      border: 1px solid color-mix(in srgb, var(--cat-color, #2563eb) 28%, #ffffff);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .status-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cal-head {
+      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-    }
-
-    .profile-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .progress-wrap {
-      margin-top: 10px;
-    }
-
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: calc(13px * var(--font-scale));
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--ok));
-      transition: width 0.2s ease;
-    }
-
-    .add-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       margin-bottom: 12px;
     }
-
-    .add-form input[type="text"] {
-      flex: 1 1 220px;
-    }
-
-    .task-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .task-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .task-main input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--ok);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .task-title {
-      word-break: break-word;
-    }
-
-    .task-item.done .task-title {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .memo-box textarea {
-      width: 100%;
-      min-height: 84px;
-      resize: vertical;
-    }
-
-    .log-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .log-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      max-height: 240px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
       gap: 6px;
-      font-size: calc(13px * var(--font-scale));
+      text-align: center;
     }
-
-    .log-item {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid rgba(44, 55, 77, 0.7);
+    .cal-dow {
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
+      padding: 6px 0;
     }
-
-    .log-item strong {
-      color: var(--text);
-      font-weight: 500;
+    .cal-day {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      min-height: 58px;
+      padding: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
     }
-
-    .empty {
-      color: var(--muted);
-      font-size: calc(13.5px * var(--font-scale));
-      padding: 8px 0;
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--primary); background: var(--primary-soft); }
+    .cal-day.selected { outline: 2px solid var(--primary); }
+    .cal-num { font-size: 12px; font-weight: 700; }
+    .cal-mark { font-size: 10px; color: var(--primary); font-weight: 600; }
+    .cal-detail {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
     }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
+    .detail-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
     }
+    .log-item { padding: 4px 0; border-bottom: 1px dashed #eef2f6; }
+    .log-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="card">
-      <div>
-        <h1>게임 루틴 &amp; 숙제 체크리스트</h1>
-        <p class="sub">브라우저 로컬 저장소(localStorage) 기반 · 새로고침(F5) 유지 · 프로필별 독립 저장</p>
-        <div class="status-row">
-          <span class="badge ok" id="saveStatusBadge">저장 완료</span>
-          <span id="lastSavedText">마지막 저장: 기록 없음</span>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <button type="button" id="largeTextBtn" aria-pressed="false">큰 글씨</button>
-        <button type="button" id="exportTxtBtn">기록 다운로드(.txt)</button>
-        <button type="button" id="exportJsonBtn">백업(.json)</button>
-        <button type="button" id="importJsonBtn">복원</button>
-        <input type="file" id="importJsonInput" accept=".json,application/json" class="sr-only" />
-      </div>
-    </header>
-
-    <section class="card profile-bar" aria-label="프로필 전환">
-      <div class="profile-left">
-        <label for="profileInput" class="sub">프로필(닉네임):</label>
-        <input type="text" id="profileInput" placeholder="예: minsu 또는 기본" maxlength="24" />
-        <button type="button" class="primary" id="loginProfileBtn">프로필 불러오기</button>
-        <button type="button" id="logoutProfileBtn">기본 프로필로</button>
-      </div>
-      <div class="sub">
-        현재 활성 저장소: <strong id="activeProfileLabel" style="color: var(--text);">기본(공용 브라우저)</strong>
-      </div>
-    </section>
-
-    <section class="card" aria-label="체크리스트">
-      <div class="log-header">
-        <div class="toolbar">
-          <button type="button" id="hideDoneBtn" aria-pressed="false">완료 항목 숨기기</button>
-          <button type="button" id="restoreSnapshotBtn" style="display: none;">직전 초기화 되돌리기</button>
-        </div>
-        <div class="toolbar">
-          <button type="button" id="uncheckAllBtn">체크만 해제</button>
-          <button type="button" class="danger" id="resetAllBtn">전체 초기화</button>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span id="progressCountText">완료: 0 / 0</span>
-          <span id="progressPercentText">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-
-      <form class="add-form" id="addTaskForm" style="margin-top: 14px;">
-        <label for="newTaskInput" class="sr-only">새 항목 추가</label>
-        <input type="text" id="newTaskInput" placeholder="새 루틴이나 숙제 항목을 입력하세요..." maxlength="120" required />
-        <button type="submit" class="primary">항목 추가</button>
-      </form>
-
-      <ul class="task-list" id="taskList"></ul>
-    </section>
-
-    <section class="card memo-box" aria-label="메모">
-      <div class="log-header">
-        <strong>간단 메모</strong>
-        <span class="sub">입력 즉시 자동 저장됩니다</span>
-      </div>
-      <label for="memoTextarea" class="sr-only">간단 메모</label>
-      <textarea id="memoTextarea" placeholder="오늘 할 일, 교환 품목, 시간 체크 등 자유 메모"></textarea>
-    </section>
-
-    <section class="card" aria-label="활동 로그">
-      <div class="log-header">
+  <div class="wrap">
+    <div class="panel">
+      <div class="top-row">
         <div>
-          <strong>활동 로그</strong>
-          <span class="sub" id="logSummaryText"></span>
+          <h2 style="margin:0;">게임 숙제 &amp; 루틴 체크리스트</h2>
+          <div class="badge-group">
+            <span class="badge" id="dateBadge"></span>
+            <span class="badge" id="weekBadge"></span>
+            <span class="badge" id="profileBadge"></span>
+            <span class="badge" id="progressBadge"></span>
+          </div>
         </div>
-        <button type="button" id="toggleAllLogsBtn" style="display: none;">전체 로그 보기</button>
+        <div class="cat-actions">
+          <button class="mini-btn" onclick="toggleCatManager()">카테고리 관리</button>
+          <button class="mini-btn" onclick="manualResetCheck()">초기화 점검</button>
+          <button class="danger-btn" onclick="resetCurrentData()">전체 초기화</button>
+          <button class="mini-btn" id="undoResetBtn" style="display:none;" onclick="undoResetData()">직전 상태 되돌리기</button>
+          <button class="accent-btn" onclick="downloadReportTxt()">기록 다운로드(.txt)</button>
+          <button class="mini-btn" onclick="exportData()">백업(.json)</button>
+          <button class="mini-btn" onclick="importData()">복원</button>
+        </div>
       </div>
-      <ul class="log-list" id="logList"></ul>
-    </section>
+
+      <div class="sub-bar">
+        <div class="cat-actions">
+          <span class="muted"><strong>내 설정/기록 프로필:</strong></span>
+          <input id="profileInput" placeholder="닉네임 (비우면 기본)" style="padding:6px 10px; font-size:13px; width:165px;" />
+          <button class="mini-btn" onclick="applyProfile()">적용/불러오기</button>
+          <button class="mini-btn" onclick="clearProfile()">기본으로</button>
+        </div>
+        <div class="cat-actions">
+          <button class="mini-btn" id="hideDoneBtn" onclick="toggleHideDone()">완료 숨기기</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="catInput" placeholder="카테고리 (예: 아주르 프로밀리아)" value="아주르 프로밀리아" />
+        <input id="catColorInput" type="color" value="#2563eb" title="카테고리 색상 선택" />
+        <select id="cycleSelect">
+          <option value="daily">일일 (매일 자정 초기화)</option>
+          <option value="weekly">주간 (월요일 초기화)</option>
+          <option value="weekday">요일 (매일 자정 초기화)</option>
+        </select>
+        <input id="taskInput" placeholder="새 숙제/루틴 입력..." style="flex:1; min-width:180px;" />
+        <button class="primary" onclick="addTask()">+ 추가</button>
+      </div>
+
+      <div id="catManagerBox" class="cat-manager-box">
+        <div class="top-row">
+          <strong>카테고리 관리 (색상 지정 · 이름 변경 · 새 카테고리 추가)</strong>
+          <div class="cat-actions">
+            <input id="newCatName" placeholder="새 카테고리 이름" style="padding:6px 10px; font-size:13px;" />
+            <input id="newCatColor" type="color" value="#16a34a" title="새 카테고리 색상" />
+            <button class="mini-btn" onclick="createCategory()">카테고리 추가</button>
+          </div>
+        </div>
+        <div id="catManagerList"></div>
+      </div>
+
+      <p class="muted" style="margin:10px 0 0;">
+        <strong>⋮⋮ 핸들 드래그</strong>로 카테고리·항목 순서 변경 · 항목 옆 <strong>메모</strong> 버튼으로 화면 내 메모 입력 · 프로필별 개별 저장 · <strong>기록 다운로드(.txt)</strong>와 <strong>백업(.json)</strong>으로 간편 저장
+      </p>
+      <div id="storageStatus" class="status-note"></div>
+    </div>
+
+    <div id="board"></div>
+
+    <div class="panel">
+      <div class="cal-head">
+        <button class="mini-btn" onclick="moveMonth(-1)">◀ 이전 달</button>
+        <strong id="calMonthTitle"></strong>
+        <button class="mini-btn" onclick="moveMonth(1)">다음 달 ▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-detail" id="calDetail"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">날짜별 기록 로그</h3>
+      <div id="logBox" class="muted">오늘 기록된 로그가 없습니다.</div>
+    </div>
   </div>
+<script>
+    const BASE_STORAGE_KEY = "game_routine_checklist_v1";
+    const PROFILE_SESSION_KEY = "game_routine_checklist_profile_v1";
+    const SNAPSHOT_PREFIX = "game_routine_checklist_snap_v1";
+    const WINDOW_NAME_PREFIX = "CHECKLIST_STATE:";
+    const DEFAULT_COLOR = "#2563eb";
 
-  <script>
-    (function () {
-      const BASE_STORAGE_KEY = "game_routine_checklist_v1";
-      const SNAPSHOT_PREFIX = "game_routine_checklist_snapshot_v1";
-      const USER_SESSION_KEY = "game_routine_checklist_current_user";
-      const UI_PREF_KEY = "game_routine_checklist_ui_prefs_v1";
-      const LOG_PREVIEW_LIMIT = 150;
+    let dragState = {
+      type: null, // "category" | "task"
+      catName: null,
+      taskId: null
+    };
 
-      function sanitizeProfileId(raw) {
-        return (raw || "")
-          .trim()
-          .replace(/\s+/g, "_")
-          .replace(/[^a-zA-Z0-9가-힣_-]/g, "")
-          .slice(0, 24);
+    let storageModeInfo = {
+      localStorageOk: false,
+      windowNameOk: false,
+      lastMessage: ""
+    };
+
+    let hideDone = false;
+
+    function sanitizeProfile(raw) {
+      return (raw || "")
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/[^a-zA-Z0-9가-힣_-]/g, "")
+        .slice(0, 20);
+    }
+
+    function getActiveProfile() {
+      try {
+        return sanitizeProfile(window.localStorage.getItem(PROFILE_SESSION_KEY) || "");
+      } catch (e) {
+        return "";
       }
+    }
 
-      function getCurrentProfile() {
-        try {
-          return sanitizeProfileId(window.localStorage.getItem(USER_SESSION_KEY) || "");
-        } catch (e) {
-          return "";
-        }
-      }
-
-      function setCurrentProfile(raw) {
-        const clean = sanitizeProfileId(raw);
-        try {
-          if (clean) {
-            window.localStorage.setItem(USER_SESSION_KEY, clean);
-          } else {
-            window.localStorage.removeItem(USER_SESSION_KEY);
-          }
-        } catch (e) {}
-        return clean;
-      }
-
-      function getStorageKey(profile = getCurrentProfile()) {
-        return profile ? `${BASE_STORAGE_KEY}__${profile}` : BASE_STORAGE_KEY;
-      }
-
-      function getSnapshotKey(profile = getCurrentProfile()) {
-        return profile ? `${SNAPSHOT_PREFIX}__${profile}` : SNAPSHOT_PREFIX;
-      }
-
-      function formatTime(isoStr) {
-        if (!isoStr) return "기록 없음";
-        const d = new Date(isoStr);
-        if (Number.isNaN(d.getTime())) return "기록 없음";
-        return d.toLocaleString("ko-KR", {
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
-      }
-
-      function createDefaultState() {
-        return {
-          items: [
-            { id: "t-1", title: "일일 접속 보상 수령", done: false },
-            { id: "t-2", title: "주간 숙제 진행 상황 확인", done: false },
-            { id: "t-3", title: "이벤트 재화 / 교환 상점 점검", done: false }
-          ],
-          memo: "",
-          logs: [
-            {
-              time: new Date().toISOString(),
-              text: "체크리스트가 초기화되었습니다."
-            }
-          ],
-          updatedAt: new Date().toISOString()
-        };
-      }
-
-      function normalizeState(raw) {
-        const fallback = createDefaultState();
-        if (!raw || typeof raw !== "object") return fallback;
-
-        const items = Array.isArray(raw.items)
-          ? raw.items
-              .filter((it) => it && typeof it.title === "string")
-              .map((it, idx) => ({
-                id: typeof it.id === "string" && it.id ? it.id : `item-${Date.now()}-${idx}`,
-                title: it.title.trim(),
-                done: Boolean(it.done)
-              }))
-              .filter((it) => it.title.length > 0)
-          : fallback.items;
-
-        const memo = typeof raw.memo === "string" ? raw.memo : "";
-        const logs = Array.isArray(raw.logs)
-          ? raw.logs
-              .filter((l) => l && typeof l.text === "string")
-              .slice(0, 1000)
-              .map((l) => ({
-                time: typeof l.time === "string" ? l.time : new Date().toISOString(),
-                text: l.text
-              }))
-          : [];
-
-        return {
-          items,
-          memo,
-          logs,
-          updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : ""
-        };
-      }
-
-      function loadStateFromStorage(profile = getCurrentProfile()) {
-        const key = getStorageKey(profile);
-        try {
-          const rawText = window.localStorage.getItem(key);
-          if (!rawText) return createDefaultState();
-          return normalizeState(JSON.parse(rawText));
-        } catch (e) {
-          return createDefaultState();
-        }
-      }
-
-      function saveStateToStorage(nextState, profile = getCurrentProfile()) {
-        const key = getStorageKey(profile);
-        nextState.updatedAt = new Date().toISOString();
-        try {
-          window.localStorage.setItem(key, JSON.stringify(nextState));
-          updateSaveIndicator(true, nextState.updatedAt);
-        } catch (e) {
-          updateSaveIndicator(false, nextState.updatedAt);
-        }
-      }
-
-      function saveSnapshot(currentState, profile = getCurrentProfile()) {
-        try {
-          window.localStorage.setItem(
-            getSnapshotKey(profile),
-            JSON.stringify({
-              savedAt: new Date().toISOString(),
-              data: currentState
-            })
-          );
-        } catch (e) {}
-      }
-
-      function loadSnapshot(profile = getCurrentProfile()) {
-        try {
-          const raw = window.localStorage.getItem(getSnapshotKey(profile));
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!parsed || !parsed.data) return null;
-          return {
-            savedAt: parsed.savedAt || "",
-            data: normalizeState(parsed.data)
-          };
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function clearSnapshot(profile = getCurrentProfile()) {
-        try {
-          window.localStorage.removeItem(getSnapshotKey(profile));
-        } catch (e) {}
-      }
-
-      function loadUiPrefs() {
-        try {
-          const raw = window.localStorage.getItem(UI_PREF_KEY);
-          if (!raw) return { largeText: false, hideDone: false };
-          const p = JSON.parse(raw);
-          return {
-            largeText: Boolean(p.largeText),
-            hideDone: Boolean(p.hideDone)
-          };
-        } catch (e) {
-          return { largeText: false, hideDone: false };
-        }
-      }
-
-      function saveUiPrefs(prefs) {
-        try {
-          window.localStorage.setItem(UI_PREF_KEY, JSON.stringify(prefs));
-        } catch (e) {}
-      }
-
-      let uiPrefs = loadUiPrefs();
-      let state = loadStateFromStorage();
-      let showAllLogs = false;
-
-      const saveStatusBadge = document.getElementById("saveStatusBadge");
-      const lastSavedText = document.getElementById("lastSavedText");
-      const largeTextBtn = document.getElementById("largeTextBtn");
-      const exportTxtBtn = document.getElementById("exportTxtBtn");
-      const exportJsonBtn = document.getElementById("exportJsonBtn");
-      const importJsonBtn = document.getElementById("importJsonBtn");
-      const importJsonInput = document.getElementById("importJsonInput");
-
-      const profileInput = document.getElementById("profileInput");
-      const loginProfileBtn = document.getElementById("loginProfileBtn");
-      const logoutProfileBtn = document.getElementById("logoutProfileBtn");
-      const activeProfileLabel = document.getElementById("activeProfileLabel");
-
-      const hideDoneBtn = document.getElementById("hideDoneBtn");
-      const restoreSnapshotBtn = document.getElementById("restoreSnapshotBtn");
-      const uncheckAllBtn = document.getElementById("uncheckAllBtn");
-      const resetAllBtn = document.getElementById("resetAllBtn");
-
-      const progressCountText = document.getElementById("progressCountText");
-      const progressPercentText = document.getElementById("progressPercentText");
-      const progressFill = document.getElementById("progressFill");
-
-      const addTaskForm = document.getElementById("addTaskForm");
-      const newTaskInput = document.getElementById("newTaskInput");
-      const taskList = document.getElementById("taskList");
-      const memoTextarea = document.getElementById("memoTextarea");
-
-      const logSummaryText = document.getElementById("logSummaryText");
-      const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
-      const logList = document.getElementById("logList");
-
-      function updateSaveIndicator(ok, isoStr) {
-        if (ok) {
-          saveStatusBadge.textContent = "로컬 저장됨";
-          saveStatusBadge.className = "badge ok";
+    function setActiveProfile(raw) {
+      const clean = sanitizeProfile(raw);
+      try {
+        if (clean) {
+          window.localStorage.setItem(PROFILE_SESSION_KEY, clean);
         } else {
-          saveStatusBadge.textContent = "저장 공간 확인 필요";
-          saveStatusBadge.className = "badge";
+          window.localStorage.removeItem(PROFILE_SESSION_KEY);
         }
-        lastSavedText.textContent = `마지막 저장: ${formatTime(isoStr)}`;
+      } catch (e) {}
+      return clean;
+    }
+
+    function getStorageKey(profile = getActiveProfile()) {
+      return profile ? `${BASE_STORAGE_KEY}__${profile}` : BASE_STORAGE_KEY;
+    }
+
+    function getSnapshotKey(profile = getActiveProfile()) {
+      return profile ? `${SNAPSHOT_PREFIX}__${profile}` : SNAPSHOT_PREFIX;
+    }
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function todayStr() {
+      return formatDate(new Date());
+    }
+
+    function mondayStr() {
+      const d = new Date();
+      const diff = (d.getDay() + 6) % 7; // 월요일 = 0
+      d.setDate(d.getDate() - diff);
+      return formatDate(d);
+    }
+
+    function defaultState() {
+      return {
+        lastDailyDate: todayStr(),
+        lastWeeklyMonday: mondayStr(),
+        categoryOrder: ["아주르 프로밀리아"],
+        categoryColors: {
+          "아주르 프로밀리아": "#2563eb"
+        },
+        tasks: [
+          { id: 1, category: "아주르 프로밀리아", cycle: "daily", title: "일일 의뢰 완료", checked: false, memo: "" },
+          { id: 2, category: "아주르 프로밀리아", cycle: "daily", title: "일일 필드 소모", checked: false, memo: "" },
+          { id: 3, category: "아주르 프로밀리아", cycle: "weekly", title: "주간 보스/임무 클리어", checked: false, memo: "" }
+        ],
+        logs: {},
+        dailyHistory: {}
+      };
+    }
+
+    function readStorageRaw() {
+      const activeKey = getStorageKey();
+      try {
+        const val = window.localStorage.getItem(activeKey);
+        storageModeInfo.localStorageOk = true;
+        if (val) return val;
+      } catch (e) {
+        storageModeInfo.localStorageOk = false;
       }
 
-      function addLog(message) {
-        state.logs.unshift({
-          time: new Date().toISOString(),
-          text: message
+      try {
+        if (window.name && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          storageModeInfo.windowNameOk = true;
+          return window.name.slice(WINDOW_NAME_PREFIX.length);
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function writeStorageRaw(rawText) {
+      const activeKey = getStorageKey();
+      const profileName = getActiveProfile();
+      const profileLabel = profileName ? `프로필 '${profileName}'` : "기본 저장소";
+      let lsSaved = false;
+      let wnSaved = false;
+
+      try {
+        window.localStorage.setItem(activeKey, rawText);
+        lsSaved = true;
+      } catch (e) {
+        lsSaved = false;
+      }
+
+      try {
+        window.name = WINDOW_NAME_PREFIX + rawText;
+        wnSaved = true;
+      } catch (e) {
+        wnSaved = false;
+      }
+
+      storageModeInfo.localStorageOk = lsSaved;
+      storageModeInfo.windowNameOk = wnSaved;
+
+      if (lsSaved) {
+        storageModeInfo.lastMessage = `저장 상태: ${profileLabel} (localStorage)에 개별 저장 중 (F5 새로고침 시 유지)`;
+      } else if (wnSaved) {
+        storageModeInfo.lastMessage = `저장 상태: ${profileLabel} 현재 탭(window.name)에 임시 저장 중 (브라우저 닫기 전 백업 권장)`;
+      } else {
+        storageModeInfo.lastMessage = "저장 상태: 브라우저 저장소가 차단되어 있습니다. '백업(.json)'으로 저장해 주세요.";
+      }
+      updateStorageStatusText();
+    }
+
+    function updateStorageStatusText() {
+      const el = document.getElementById("storageStatus");
+      if (!el) return;
+      if (!storageModeInfo.lastMessage) {
+        readStorageRaw();
+        const profileName = getActiveProfile();
+        const profileLabel = profileName ? `프로필 '${profileName}'` : "기본 저장소";
+        storageModeInfo.lastMessage = storageModeInfo.localStorageOk
+          ? `저장 상태: ${profileLabel} (localStorage)에 개별 저장 중 (F5 새로고침 시 유지)`
+          : "저장 상태: 탭 저장 및 파일 백업 지원 모드";
+      }
+      el.textContent = storageModeInfo.lastMessage;
+    }
+
+    let state = loadState();
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0 ~ 11
+    let selectedDate = todayStr();
+
+    function normalizeOrder() {
+      if (!Array.isArray(state.categoryOrder)) {
+        state.categoryOrder = [];
+      }
+      const fromTasks = state.tasks.map((t) => t.category);
+      const fromColors = Object.keys(state.categoryColors || {});
+      const allCats = [...new Set([...state.categoryOrder, ...fromTasks, ...fromColors])].filter(Boolean);
+      state.categoryOrder = allCats;
+    }
+
+    function loadState() {
+      try {
+        const raw = readStorageRaw();
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaultState(), ...parsed };
+        if (!merged.categoryColors || typeof merged.categoryColors !== "object") {
+          merged.categoryColors = {};
+        }
+        if (!Array.isArray(merged.categoryOrder)) {
+          merged.categoryOrder = [];
+        }
+        if (!merged.logs || typeof merged.logs !== "object") merged.logs = {};
+        if (!merged.dailyHistory || typeof merged.dailyHistory !== "object") merged.dailyHistory = {};
+        return merged;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      normalizeOrder();
+      try {
+        writeStorageRaw(JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function saveUndoSnapshot() {
+      try {
+        window.localStorage.setItem(getSnapshotKey(), JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function hasUndoSnapshot() {
+      try {
+        return Boolean(window.localStorage.getItem(getSnapshotKey()));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function clearUndoSnapshot() {
+      try {
+        window.localStorage.removeItem(getSnapshotKey());
+      } catch (e) {}
+    }
+
+    function resetCurrentData() {
+      if (!confirm("현재 프로필의 항목과 메모를 기본 상태로 초기화할까요?\n(초기화 직전 상태는 1회 되돌릴 수 있습니다.)")) return;
+      saveUndoSnapshot();
+      state = defaultState();
+      recordLog("전체 초기화", "기본 상태로 복귀");
+      saveState();
+      render();
+    }
+
+    function undoResetData() {
+      try {
+        const raw = window.localStorage.getItem(getSnapshotKey());
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...defaultState(), ...parsed };
+        clearUndoSnapshot();
+        recordLog("직전 초기화 되돌리기", "이전 상태 복원 완료");
+        saveState();
+        render();
+      } catch (e) {}
+    }
+
+    function applyProfile() {
+      const inputEl = document.getElementById("profileInput");
+      const clean = setActiveProfile(inputEl.value);
+      inputEl.value = clean;
+      state = loadState();
+      saveState();
+      render();
+    }
+
+    function clearProfile() {
+      setActiveProfile("");
+      document.getElementById("profileInput").value = "";
+      state = loadState();
+      saveState();
+      render();
+    }
+
+    function toggleHideDone() {
+      hideDone = !hideDone;
+      render();
+    }
+
+    function syncDaySnapshot(dateKey) {
+      const done = state.tasks
+        .filter((t) => t.checked)
+        .map((t) => ({
+          title: t.title,
+          category: t.category,
+          cycle: t.cycle,
+          memo: t.memo || ""
+        }));
+      const undone = state.tasks
+        .filter((t) => !t.checked)
+        .map((t) => ({
+          title: t.title,
+          category: t.category,
+          cycle: t.cycle
+        }));
+      state.dailyHistory[dateKey] = { done, undone };
+    }
+
+    function getCategoryColor(categoryName) {
+      if (!state.categoryColors[categoryName]) {
+        state.categoryColors[categoryName] = DEFAULT_COLOR;
+      }
+      return state.categoryColors[categoryName];
+    }
+
+    function changeCategoryColor(categoryName, newColor) {
+      state.categoryColors[categoryName] = newColor || DEFAULT_COLOR;
+      saveState();
+      render();
+    }
+
+    function renameCategory(oldName) {
+      const nextName = prompt(`'${oldName}' 카테고리의 새 이름을 입력하세요:`, oldName);
+      if (nextName === null) return;
+      const trimmed = nextName.trim();
+      if (!trimmed || trimmed === oldName) return;
+
+      const currentColor = getCategoryColor(oldName);
+      state.tasks.forEach((t) => {
+        if (t.category === oldName) t.category = trimmed;
+      });
+
+      state.categoryColors[trimmed] = state.categoryColors[trimmed] || currentColor;
+      if (oldName !== "아주르 프로밀리아") {
+        delete state.categoryColors[oldName];
+      }
+
+      const idx = state.categoryOrder.indexOf(oldName);
+      if (idx !== -1) {
+        if (state.categoryOrder.includes(trimmed)) {
+          state.categoryOrder.splice(idx, 1);
+        } else {
+          state.categoryOrder[idx] = trimmed;
+        }
+      }
+
+      recordLog(`카테고리 이름 변경 (${oldName} → ${trimmed})`, "수정 완료");
+      saveState();
+      render();
+    }
+
+    function toggleCatManager() {
+      document.getElementById("catManagerBox").classList.toggle("open");
+      renderCatManager();
+    }
+
+    function createCategory() {
+      const nameInput = document.getElementById("newCatName");
+      const colorInput = document.getElementById("newCatColor");
+      const catName = (nameInput.value || "").trim();
+      if (!catName) return;
+
+      state.categoryColors[catName] = colorInput.value || DEFAULT_COLOR;
+      if (!state.categoryOrder.includes(catName)) {
+        state.categoryOrder.push(catName);
+      }
+      document.getElementById("catInput").value = catName;
+      document.getElementById("catColorInput").value = state.categoryColors[catName];
+      nameInput.value = "";
+      recordLog(`카테고리 '${catName}' 생성`, "색상 지정 완료");
+      saveState();
+      render();
+    }
+
+    function reorderCategory(sourceCat, targetCat, placeAfter = false) {
+      normalizeOrder();
+      if (!sourceCat || !targetCat || sourceCat === targetCat) return;
+      const order = [...state.categoryOrder];
+      const fromIdx = order.indexOf(sourceCat);
+      if (fromIdx === -1) return;
+      order.splice(fromIdx, 1);
+
+      let toIdx = order.indexOf(targetCat);
+      if (toIdx === -1) {
+        order.push(sourceCat);
+      } else {
+        if (placeAfter) toIdx += 1;
+        order.splice(toIdx, 0, sourceCat);
+      }
+      state.categoryOrder = order;
+      saveState();
+      render();
+    }
+
+    function moveTaskToCategoryEnd(taskId, targetCat) {
+      const fromIdx = state.tasks.findIndex((t) => String(t.id) === String(taskId));
+      if (fromIdx === -1) return;
+      const [moved] = state.tasks.splice(fromIdx, 1);
+      moved.category = targetCat;
+
+      let insertIdx = state.tasks.length;
+      for (let i = state.tasks.length - 1; i >= 0; i--) {
+        if (state.tasks[i].category === targetCat) {
+          insertIdx = i + 1;
+          break;
+        }
+      }
+      state.tasks.splice(insertIdx, 0, moved);
+      saveState();
+      render();
+    }
+
+    function reorderTaskBeforeOrAfter(dragTaskId, targetTaskId, placeAfter = false) {
+      if (String(dragTaskId) === String(targetTaskId)) return;
+      const fromIdx = state.tasks.findIndex((t) => String(t.id) === String(dragTaskId));
+      const targetObj = state.tasks.find((t) => String(t.id) === String(targetTaskId));
+      if (fromIdx === -1 || !targetObj) return;
+
+      const [moved] = state.tasks.splice(fromIdx, 1);
+      moved.category = targetObj.category;
+
+      let toIdx = state.tasks.findIndex((t) => String(t.id) === String(targetTaskId));
+      if (toIdx === -1) {
+        state.tasks.push(moved);
+      } else {
+        if (placeAfter) toIdx += 1;
+        state.tasks.splice(toIdx, 0, moved);
+      }
+      saveState();
+      render();
+    }
+
+    function clearDragHighlights() {
+      document.querySelectorAll(".dragging, .drag-over-cat, .drag-target-items, .drag-over-item").forEach((el) => {
+        el.classList.remove("dragging", "drag-over-cat", "drag-target-items", "drag-over-item");
+      });
+    }
+
+    function applyAutoReset() {
+      const nowDay = todayStr();
+      const nowMon = mondayStr();
+      let changed = false;
+
+      if (state.lastDailyDate !== nowDay) {
+        state.tasks.forEach((t) => {
+          if (t.cycle === "daily" || t.cycle === "weekday") t.checked = false;
         });
-        if (state.logs.length > 1000) {
-          state.logs.length = 1000;
-        }
+        state.lastDailyDate = nowDay;
+        changed = true;
       }
 
-      function renderProfileBar() {
-        const current = getCurrentProfile();
-        activeProfileLabel.textContent = current ? `${current} 전용 저장소` : "기본(공용 브라우저)";
-        if (!profileInput.value && current) {
-          profileInput.value = current;
-        }
+      if (state.lastWeeklyMonday !== nowMon) {
+        state.tasks.forEach((t) => {
+          if (t.cycle === "weekly") t.checked = false;
+        });
+        state.lastWeeklyMonday = nowMon;
+        changed = true;
       }
 
-      function renderProgress() {
-        const total = state.items.length;
-        const doneCount = state.items.filter((i) => i.done).length;
-        const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      syncDaySnapshot(nowDay);
+      if (changed) saveState();
+    }
 
-        progressCountText.textContent = `완료: ${doneCount} / ${total}`;
-        progressPercentText.textContent = `${pct}%`;
-        progressFill.style.width = `${pct}%`;
+    function recordLog(title, statusText) {
+      const d = todayStr();
+      if (!state.logs[d]) state.logs[d] = [];
+      state.logs[d].push(
+        `${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} · ${title} (${statusText})`
+      );
+      syncDaySnapshot(d);
+    }
+
+    function addTask() {
+      const cat = (document.getElementById("catInput").value || "기본").trim();
+      const color = document.getElementById("catColorInput").value || DEFAULT_COLOR;
+      const cycle = document.getElementById("cycleSelect").value;
+      const title = document.getElementById("taskInput").value.trim();
+      if (!title) return;
+
+      if (!state.categoryColors[cat]) {
+        state.categoryColors[cat] = color;
+      }
+      if (!state.categoryOrder.includes(cat)) {
+        state.categoryOrder.push(cat);
       }
 
-      function renderTasks() {
-        taskList.innerHTML = "";
-        const visibleItems = uiPrefs.hideDone
-          ? state.items.filter((item) => !item.done)
-          : state.items;
+      state.tasks.push({
+        id: Date.now() + Math.random(),
+        category: cat,
+        cycle,
+        title,
+        checked: false,
+        memo: ""
+      });
+      document.getElementById("taskInput").value = "";
+      recordLog(title, `${cat} · ${cycleLabel(cycle)} 추가`);
+      saveState();
+      render();
+    }
 
-        if (visibleItems.length === 0) {
-          const empty = document.createElement("li");
-          empty.className = "empty";
-          empty.textContent =
-            state.items.length > 0 && uiPrefs.hideDone
-              ? "완료된 항목이 모두 숨겨져 있습니다."
-              : "등록된 항목이 없습니다. 위 입력창에서 새 항목을 추가해 보세요.";
-          taskList.appendChild(empty);
-          return;
+    function toggleTask(id) {
+      const target = state.tasks.find((t) => String(t.id) === String(id));
+      if (!target) return;
+      target.checked = !target.checked;
+      recordLog(
+        target.title,
+        target.checked
+          ? (target.memo ? `완료 / 메모: ${target.memo}` : "완료")
+          : "체크 해제"
+      );
+      saveState();
+      render();
+    }
+
+    function editTaskMemo(id) {
+      const target = state.tasks.find((t) => String(t.id) === String(id));
+      if (!target) return;
+      const box = document.getElementById(`memo-box-${id}`);
+      const input = document.getElementById(`memo-input-${id}`);
+      if (box && input) {
+        const isHidden = box.style.display === "none";
+        box.style.display = isHidden ? "inline-flex" : "none";
+        if (isHidden) {
+          input.value = target.memo || "";
+          input.focus();
         }
+      }
+    }
 
-        const fragment = document.createDocumentFragment();
-        for (const item of visibleItems) {
-          const li = document.createElement("li");
-          li.className = `task-item${item.done ? " done" : ""}`;
+    function saveTaskMemo(id) {
+      const target = state.tasks.find((t) => String(t.id) === String(id));
+      const input = document.getElementById(`memo-input-${id}`);
+      if (!target || !input) return;
+      target.memo = input.value.trim();
+      recordLog(target.title, target.memo ? `메모 수정: ${target.memo}` : "메모 삭제");
+      saveState();
+      render();
+    }
 
-          const main = document.createElement("div");
-          main.className = "task-main";
+    function toggleCategoryDailyWeekly(categoryName) {
+      const targets = state.tasks.filter(
+        (t) => t.category === categoryName && (t.cycle === "daily" || t.cycle === "weekly")
+      );
+      if (targets.length === 0) return;
 
-          const checkbox = document.createElement("input");
-          checkbox.type = "checkbox";
-          checkbox.checked = item.done;
-          checkbox.setAttribute("aria-label", `${item.title} 완료 여부`);
-          checkbox.addEventListener("change", () => {
-            item.done = checkbox.checked;
-            addLog(`${item.done ? "완료 체크" : "체크 해제"}: "${item.title}"`);
-            saveStateToStorage(state);
-            renderProgress();
-            renderTasks();
-            renderLogs();
+      const nextChecked = targets.some((t) => !t.checked);
+      targets.forEach((t) => {
+        t.checked = nextChecked;
+      });
+
+      recordLog(
+        `${categoryName} (일일·주간 ${targets.length}개)`,
+        nextChecked ? "일괄 완료" : "일괄 해제"
+      );
+      saveState();
+      render();
+    }
+
+    function removeTask(id) {
+      state.tasks = state.tasks.filter((t) => String(t.id) !== String(id));
+      syncDaySnapshot(todayStr());
+      saveState();
+      render();
+    }
+
+    function manualResetCheck() {
+      applyAutoReset();
+      saveState();
+      render();
+      const el = document.getElementById("storageStatus");
+      if (el) {
+        el.textContent = `${storageModeInfo.lastMessage || "초기화 점검 완료"} · 점검 시각: ${new Date().toLocaleTimeString("ko-KR")}`;
+      }
+    }
+
+    function getFilePrefix() {
+      const p = getActiveProfile();
+      return p ? `${p}-${todayStr()}` : todayStr();
+    }
+
+    function downloadReportTxt() {
+      normalizeOrder();
+      const nowStr = todayStr();
+      const profileName = getActiveProfile() || "기본";
+      const lines = [
+        `게임 숙제 & 루틴 체크리스트 기록 (${profileName} · ${nowStr})`,
+        `주간 기준(월): ${mondayStr()}`,
+        "========================================",
+        ""
+      ];
+
+      getAllCategories().forEach((cat) => {
+        const items = state.tasks.filter((t) => t.category === cat);
+        const doneCnt = items.filter((t) => t.checked).length;
+        lines.push(`[${cat}] (${doneCnt}/${items.length} 완료)`);
+        if (items.length === 0) {
+          lines.push("  - 항목 없음");
+        } else {
+          items.forEach((t) => {
+            const mark = t.checked ? "[V]" : "[ ]";
+            const memoPart = t.memo ? ` | 메모: ${t.memo}` : "";
+            lines.push(`  ${mark} (${cycleLabel(t.cycle)}) ${t.title}${memoPart}`);
           });
-
-          const span = document.createElement("span");
-          span.className = "task-title";
-          span.textContent = item.title;
-
-          main.appendChild(checkbox);
-          main.appendChild(span);
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "danger";
-          delBtn.textContent = "삭제";
-          delBtn.addEventListener("click", () => {
-            state.items = state.items.filter((x) => x.id !== item.id);
-            addLog(`항목 삭제: "${item.title}"`);
-            saveStateToStorage(state);
-            render();
-          });
-
-          li.appendChild(main);
-          li.appendChild(delBtn);
-          fragment.appendChild(li);
         }
-        taskList.appendChild(fragment);
+        lines.push("");
+      });
+
+      const todayLogs = state.logs[nowStr] || [];
+      lines.push("----------------------------------------");
+      lines.push(`오늘 로그 (${todayLogs.length}건)`);
+      if (todayLogs.length === 0) {
+        lines.push("  - 기록 없음");
+      } else {
+        todayLogs.forEach((entry) => lines.push(`  - ${entry}`));
       }
 
-      function renderLogs() {
-        logList.innerHTML = "";
-        const totalLogs = state.logs.length;
-        if (totalLogs === 0) {
-          logSummaryText.textContent = " (0건)";
-          toggleAllLogsBtn.style.display = "none";
-          const empty = document.createElement("li");
-          empty.className = "empty";
-          empty.textContent = "아직 기록된 활동 로그가 없습니다.";
-          logList.appendChild(empty);
-          return;
-        }
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `checklist-record-${getFilePrefix()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-        const sliceToShow = showAllLogs ? state.logs : state.logs.slice(0, LOG_PREVIEW_LIMIT);
-        logSummaryText.textContent =
-          totalLogs > LOG_PREVIEW_LIMIT && !showAllLogs
-            ? ` (최근 ${sliceToShow.length}건 / 전체 ${totalLogs}건 표시)`
-            : ` (총 ${totalLogs}건)`;
+    function exportData() {
+      normalizeOrder();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `checklist-backup-${getFilePrefix()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-        if (totalLogs > LOG_PREVIEW_LIMIT) {
-          toggleAllLogsBtn.style.display = "inline-block";
-          toggleAllLogsBtn.textContent = showAllLogs
-            ? `최근 ${LOG_PREVIEW_LIMIT}건만 보기`
-            : `전체 로그 보기 (${totalLogs}건)`;
-        } else {
-          toggleAllLogsBtn.style.display = "none";
-        }
-
-        const fragment = document.createDocumentFragment();
-        for (const entry of sliceToShow) {
-          const li = document.createElement("li");
-          li.className = "log-item";
-
-          const timeEl = document.createElement("strong");
-          timeEl.textContent = `[${formatTime(entry.time)}] `;
-
-          const textEl = document.createElement("span");
-          textEl.textContent = entry.text;
-
-          li.appendChild(timeEl);
-          li.appendChild(textEl);
-          fragment.appendChild(li);
-        }
-        logList.appendChild(fragment);
-      }
-
-      function renderSnapshotButton() {
-        const snap = loadSnapshot();
-        if (snap) {
-          restoreSnapshotBtn.style.display = "inline-block";
-          restoreSnapshotBtn.textContent = `직전 초기화 되돌리기 (${formatTime(snap.savedAt)})`;
-        } else {
-          restoreSnapshotBtn.style.display = "none";
-        }
-      }
-
-      function renderUiButtons() {
-        document.body.classList.toggle("large-text", uiPrefs.largeText);
-        largeTextBtn.setAttribute("aria-pressed", String(uiPrefs.largeText));
-        largeTextBtn.classList.toggle("active-toggle", uiPrefs.largeText);
-
-        hideDoneBtn.setAttribute("aria-pressed", String(uiPrefs.hideDone));
-        hideDoneBtn.classList.toggle("active-toggle", uiPrefs.hideDone);
-      }
-
-      function render() {
-        renderUiButtons();
-        renderProfileBar();
-        renderProgress();
-        renderTasks();
-        memoTextarea.value = state.memo;
-        renderLogs();
-        renderSnapshotButton();
-        updateSaveIndicator(true, state.updatedAt);
-      }
-
-      function getFileStamp() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        const prof = getCurrentProfile() || "default";
-        return `${prof}-${y}-${m}-${d}`;
-      }
-
-      function downloadFile(content, filename, mimeType) {
-        const blob = new Blob([content], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      // 이벤트 바인딩
-      loginProfileBtn.addEventListener("click", () => {
-        const clean = setCurrentProfile(profileInput.value);
-        if (!clean) {
-          alert("사용할 프로필 이름을 입력해 주세요.");
-          return;
-        }
-        profileInput.value = clean;
-        showAllLogs = false;
-        state = loadStateFromStorage(clean);
-        saveStateToStorage(state, clean);
-        render();
-      });
-
-      logoutProfileBtn.addEventListener("click", () => {
-        setCurrentProfile("");
-        profileInput.value = "";
-        showAllLogs = false;
-        state = loadStateFromStorage("");
-        saveStateToStorage(state, "");
-        render();
-      });
-
-      largeTextBtn.addEventListener("click", () => {
-        uiPrefs.largeText = !uiPrefs.largeText;
-        saveUiPrefs(uiPrefs);
-        renderUiButtons();
-      });
-
-      hideDoneBtn.addEventListener("click", () => {
-        uiPrefs.hideDone = !uiPrefs.hideDone;
-        saveUiPrefs(uiPrefs);
-        renderUiButtons();
-        renderTasks();
-      });
-
-      addTaskForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const title = newTaskInput.value.trim();
-        if (!title) return;
-        state.items.push({
-          id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          title,
-          done: false
-        });
-        addLog(`새 항목 추가: "${title}"`);
-        newTaskInput.value = "";
-        saveStateToStorage(state);
-        render();
-      });
-
-      memoTextarea.addEventListener("input", () => {
-        state.memo = memoTextarea.value;
-        saveStateToStorage(state);
-      });
-
-      uncheckAllBtn.addEventListener("click", () => {
-        if (!state.items.some((i) => i.done)) return;
-        for (const item of state.items) item.done = false;
-        addLog("모든 항목의 체크를 해제했습니다.");
-        saveStateToStorage(state);
-        renderProgress();
-        renderTasks();
-        renderLogs();
-      });
-
-      resetAllBtn.addEventListener("click", () => {
-        const confirmed = confirm(
-          "현재 항목과 메모를 기본 상태로 초기화할까요?\n(초기화 직전 상태가 스냅샷으로 1회 보관되어 되돌릴 수 있습니다.)"
-        );
-        if (!confirmed) return;
-        saveSnapshot(state);
-        state = createDefaultState();
-        addLog("전체 초기화가 실행되었습니다.");
-        saveStateToStorage(state);
-        render();
-      });
-
-      restoreSnapshotBtn.addEventListener("click", () => {
-        const snap = loadSnapshot();
-        if (!snap) return;
-        state = snap.data;
-        addLog("직전 초기화 스냅샷에서 데이터를 복원했습니다.");
-        clearSnapshot();
-        saveStateToStorage(state);
-        render();
-      });
-
-      toggleAllLogsBtn.addEventListener("click", () => {
-        showAllLogs = !showAllLogs;
-        renderLogs();
-      });
-
-      exportTxtBtn.addEventListener("click", () => {
-        const lines = [
-          `[체크리스트 기록 - ${getCurrentProfile() || "기본"}]`,
-          `내보낸 시각: ${new Date().toLocaleString("ko-KR")}`,
-          "",
-          "--- 항목 목록 ---",
-          ...state.items.map((it) => `${it.done ? "[V]" : "[ ]"} ${it.title}`),
-          "",
-          "--- 메모 ---",
-          state.memo || "(메모 없음)",
-          "",
-          "--- 최근 로그 ---",
-          ...state.logs.slice(0, 200).map((l) => `[${formatTime(l.time)}] ${l.text}`)
-        ];
-        downloadFile(lines.join("\n"), `checklist-${getFileStamp()}.txt`, "text/plain;charset=utf-8");
-        addLog("기록(.txt) 파일을 다운로드했습니다.");
-        saveStateToStorage(state);
-        renderLogs();
-      });
-
-      exportJsonBtn.addEventListener("click", () => {
-        const payload = JSON.stringify(
-          {
-            profile: getCurrentProfile() || "default",
-            exportedAt: new Date().toISOString(),
-            state
-          },
-          null,
-          2
-        );
-        downloadFile(payload, `checklist-backup-${getFileStamp()}.json`, "application/json;charset=utf-8");
-        addLog("백업(.json) 파일을 다운로드했습니다.");
-        saveStateToStorage(state);
-        renderLogs();
-      });
-
-      importJsonBtn.addEventListener("click", () => {
-        importJsonInput.click();
-      });
-
-      importJsonInput.addEventListener("change", () => {
-        const file = importJsonInput.files && importJsonInput.files[0];
-        importJsonInput.value = "";
+    function importData() {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "application/json";
+      input.onchange = (e) => {
+        const file = e.target.files[0];
         if (!file) return;
-
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(String(reader.result || ""));
-            const targetData = parsed && parsed.state ? parsed.state : parsed;
-            saveSnapshot(state);
-            state = normalizeState(targetData);
-            addLog(`백업 파일("${file.name}")에서 데이터를 복원했습니다.`);
-            saveStateToStorage(state);
+            const parsed = JSON.parse(reader.result);
+            state = { ...defaultState(), ...parsed };
+            if (!state.categoryColors || typeof state.categoryColors !== "object") {
+              state.categoryColors = {};
+            }
+            if (!Array.isArray(state.categoryOrder)) {
+              state.categoryOrder = [];
+            }
+            if (!state.logs || typeof state.logs !== "object") state.logs = {};
+            if (!state.dailyHistory || typeof state.dailyHistory !== "object") state.dailyHistory = {};
+            normalizeOrder();
+            saveState();
             render();
-          } catch (err) {
-            alert("올바른 JSON 백업 파일이 아닙니다.");
+          } catch {
+            const el = document.getElementById("storageStatus");
+            if (el) el.textContent = "백업 파일을 읽을 수 없습니다. JSON 형식을 확인해 주세요.";
           }
         };
-        reader.readAsText(file, "utf-8");
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function cycleLabel(cycle) {
+      if (cycle === "daily") return "일일";
+      if (cycle === "weekly") return "주간";
+      return "요일";
+    }
+
+    function getAllCategories() {
+      normalizeOrder();
+      return state.categoryOrder;
+    }
+
+    function renderCatManager() {
+      const listEl = document.getElementById("catManagerList");
+      if (!listEl) return;
+      const cats = getAllCategories();
+      if (cats.length === 0) {
+        listEl.innerHTML = `<div class="muted" style="margin-top:8px;">등록된 카테고리가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      cats.forEach((cat) => {
+        const color = getCategoryColor(cat);
+        const count = state.tasks.filter((t) => t.category === cat).length;
+
+        const row = document.createElement("div");
+        row.className = "cat-manage-row";
+
+        const left = document.createElement("div");
+        left.className = "cat-title-wrap";
+        left.innerHTML = `
+          <span class="cat-dot" style="background:${color};"></span>
+          <strong>${cat}</strong>
+          <span class="cat-count">항목 ${count}개</span>
+        `;
+
+        const right = document.createElement("div");
+        right.className = "cat-actions";
+
+        const picker = document.createElement("input");
+        picker.type = "color";
+        picker.value = color;
+        picker.onchange = (e) => changeCategoryColor(cat, e.target.value);
+
+        const renameBtn = document.createElement("button");
+        renameBtn.className = "mini-btn";
+        renameBtn.textContent = "이름 변경";
+        renameBtn.onclick = () => renameCategory(cat);
+
+        right.appendChild(picker);
+        right.appendChild(renameBtn);
+        row.appendChild(left);
+        row.appendChild(right);
+        listEl.appendChild(row);
+      });
+    }
+
+    function moveMonth(delta) {
+      const next = new Date(calYear, calMonth + delta, 1);
+      calYear = next.getFullYear();
+      calMonth = next.getMonth();
+      renderCalendar();
+    }
+
+    function selectCalendarDate(dateStr) {
+      selectedDate = dateStr;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById("calMonthTitle");
+      const gridEl = document.getElementById("calGrid");
+      const detailEl = document.getElementById("calDetail");
+      if (!titleEl || !gridEl || !detailEl) return;
+
+      titleEl.textContent = `${calYear}년 ${calMonth + 1}월`;
+      const dows = ["일", "월", "화", "수", "목", "금", "토"];
+      gridEl.innerHTML = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+      const today = todayStr();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        gridEl.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateKey = formatDate(new Date(calYear, calMonth, day));
+        const hist = state.dailyHistory[dateKey];
+        const doneCnt = hist ? hist.done.length : (dateKey === today ? state.tasks.filter((t) => t.checked).length : 0);
+        const logCnt = (state.logs[dateKey] || []).length;
+
+        const cell = document.createElement("div");
+        cell.className = "cal-day";
+        if (dateKey === today) cell.classList.add("today");
+        if (dateKey === selectedDate) cell.classList.add("selected");
+
+        cell.innerHTML = `
+          <span class="cal-num">${day}</span>
+          <span class="cal-mark">${doneCnt > 0 || logCnt > 0 ? `완료 ${doneCnt} · 로그 ${logCnt}` : ""}</span>
+        `;
+        cell.onclick = () => selectCalendarDate(dateKey);
+        gridEl.appendChild(cell);
+      }
+
+      const snap = selectedDate === today
+        ? {
+            done: state.tasks.filter((t) => t.checked),
+            undone: state.tasks.filter((t) => !t.checked)
+          }
+        : (state.dailyHistory[selectedDate] || { done: [], undone: [] });
+
+      const doneHtml = snap.done.length
+        ? snap.done.map((x) => `<li>[${x.category}] ${x.title}${x.memo ? ` (${x.memo})` : ""}</li>`).join("")
+        : `<li class="muted">완료 기록 없음</li>`;
+
+      const undoneHtml = snap.undone.length
+        ? snap.undone.map((x) => `<li>[${x.category}] ${x.title}</li>`).join("")
+        : `<li class="muted">미완료 항목 없음</li>`;
+
+      detailEl.innerHTML = `
+        <strong>${selectedDate} 상세 보기</strong>
+        <div class="detail-cols">
+          <div>
+            <div class="muted"><strong>한 일 (${snap.done.length})</strong></div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${doneHtml}</ul>
+          </div>
+          <div>
+            <div class="muted"><strong>안 한 일 (${snap.undone.length})</strong></div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${undoneHtml}</ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      applyAutoReset();
+      const activeProfile = getActiveProfile();
+      const profileInputEl = document.getElementById("profileInput");
+      if (profileInputEl && document.activeElement !== profileInputEl && !profileInputEl.value && activeProfile) {
+        profileInputEl.value = activeProfile;
+      }
+
+      document.getElementById("dateBadge").textContent = `오늘: ${todayStr()}`;
+      document.getElementById("weekBadge").textContent = `주간 기준(월): ${mondayStr()}`;
+      document.getElementById("profileBadge").textContent = `프로필: ${activeProfile || "기본"}`;
+
+      const totalTasks = state.tasks.length;
+      const doneTasks = state.tasks.filter((t) => t.checked).length;
+      const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById("progressBadge").textContent = `진행: ${doneTasks}/${totalTasks} (${pct}%)`;
+
+      const hideBtn = document.getElementById("hideDoneBtn");
+      if (hideBtn) {
+        hideBtn.classList.toggle("active", hideDone);
+        hideBtn.textContent = hideDone ? "완료 항목 보이기" : "완료 숨기기";
+      }
+
+      const undoBtn = document.getElementById("undoResetBtn");
+      if (undoBtn) {
+        undoBtn.style.display = hasUndoSnapshot() ? "inline-block" : "none";
+      }
+
+      const categories = getAllCategories();
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+
+      categories.forEach((cat) => {
+        const catColor = getCategoryColor(cat);
+        const allCatItems = state.tasks.filter((t) => t.category === cat);
+        const items = hideDone ? allCatItems.filter((t) => !t.checked) : allCatItems;
+        const checkedCount = allCatItems.filter((t) => t.checked).length;
+        const dwItems = allCatItems.filter((t) => t.cycle === "daily" || t.cycle === "weekly");
+        const allDwChecked = dwItems.length > 0 && dwItems.every((t) => t.checked);
+
+        const box = document.createElement("div");
+        box.className = "cat-box";
+        box.style.setProperty("--cat-color", catColor);
+        box.dataset.category = cat;
+
+        box.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (dragState.type === "category" && dragState.catName && dragState.catName !== cat) {
+            const rect = box.getBoundingClientRect();
+            const placeAfter = e.clientY > rect.top + rect.height / 2;
+            box.classList.add("drag-over-cat");
+            box.dataset.placeAfter = placeAfter ? "1" : "0";
+          } else if (dragState.type === "task") {
+            box.classList.add("drag-target-items");
+          }
+        });
+
+        box.addEventListener("dragleave", (e) => {
+          if (!box.contains(e.relatedTarget)) {
+            box.classList.remove("drag-over-cat", "drag-target-items");
+          }
+        });
+
+        box.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const placeAfter = box.dataset.placeAfter === "1";
+          const currentDragType = dragState.type;
+          const currentCat = dragState.catName;
+          const currentTaskId = dragState.taskId;
+          clearDragHighlights();
+          dragState = { type: null, catName: null, taskId: null };
+
+          if (currentDragType === "category" && currentCat && currentCat !== cat) {
+            reorderCategory(currentCat, cat, placeAfter);
+          } else if (currentDragType === "task" && currentTaskId !== null) {
+            moveTaskToCategoryEnd(currentTaskId, cat);
+          }
+        });
+
+        const head = document.createElement("div");
+        head.className = "cat-head";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "cat-title-wrap";
+
+        const catHandle = document.createElement("span");
+        catHandle.className = "drag-handle";
+        catHandle.textContent = "⋮⋮";
+        catHandle.title = `${cat} 카테고리 순서 드래그`;
+        catHandle.draggable = true;
+
+        catHandle.addEventListener("dragstart", (e) => {
+          e.stopPropagation();
+          dragState = { type: "category", catName: cat, taskId: null };
+          box.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", `category:${cat}`);
+          }
+        });
+
+        catHandle.addEventListener("dragend", () => {
+          clearDragHighlights();
+          dragState = { type: null, catName: null, taskId: null };
+        });
+
+        titleWrap.appendChild(catHandle);
+
+        const titleMeta = document.createElement("span");
+        titleMeta.style.display = "inline-flex";
+        titleMeta.style.alignItems = "center";
+        titleMeta.style.gap = "8px";
+        titleMeta.innerHTML = `
+          <span class="cat-dot"></span>
+          <span class="cat-title">${cat}</span>
+          <span class="cat-count">${checkedCount}/${allCatItems.length}</span>
+        `;
+        titleWrap.appendChild(titleMeta);
+
+        const actions = document.createElement("div");
+        actions.className = "cat-actions";
+
+        const colorPicker = document.createElement("input");
+        colorPicker.type = "color";
+        colorPicker.value = catColor;
+        colorPicker.title = `${cat} 색상 변경`;
+        colorPicker.onchange = (e) => changeCategoryColor(cat, e.target.value);
+        actions.appendChild(colorPicker);
+
+        const renameBtn = document.createElement("button");
+        renameBtn.className = "mini-btn";
+        renameBtn.textContent = "이름 변경";
+        renameBtn.onclick = () => renameCategory(cat);
+        actions.appendChild(renameBtn);
+
+        if (dwItems.length > 0) {
+          const batchBtn = document.createElement("button");
+          batchBtn.className = "mini-btn";
+          batchBtn.textContent = allDwChecked
+            ? "일일·주간 전체 해제"
+            : "일일·주간 전체 체크";
+          batchBtn.onclick = () => toggleCategoryDailyWeekly(cat);
+          actions.appendChild(batchBtn);
+        }
+
+        head.appendChild(titleWrap);
+        head.appendChild(actions);
+        box.appendChild(head);
+
+        const listWrap = document.createElement("div");
+        listWrap.className = "item-list";
+
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          row.addEventListener("dragover", (e) => {
+            if (dragState.type !== "task" || String(dragState.taskId) === String(item.id)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const rect = row.getBoundingClientRect();
+            const placeAfter = e.clientY > rect.top + rect.height / 2;
+            document.querySelectorAll(".drag-over-item").forEach((el) => el.classList.remove("drag-over-item"));
+            row.classList.add("drag-over-item");
+            row.dataset.placeAfter = placeAfter ? "1" : "0";
+          });
+
+          row.addEventListener("dragleave", () => {
+            row.classList.remove("drag-over-item");
+          });
+
+          row.addEventListener("drop", (e) => {
+            if (dragState.type !== "task") return;
+            e.preventDefault();
+            e.stopPropagation();
+            const placeAfter = row.dataset.placeAfter === "1";
+            const dragId = dragState.taskId;
+            clearDragHighlights();
+            dragState = { type: null, catName: null, taskId: null };
+            reorderTaskBeforeOrAfter(dragId, item.id, placeAfter);
+          });
+
+          const left = document.createElement("div");
+          left.className = "item-left";
+
+          const itemHandle = document.createElement("span");
+          itemHandle.className = "drag-handle";
+          itemHandle.textContent = "⋮⋮";
+          itemHandle.title = "항목 순서 드래그";
+          itemHandle.draggable = true;
+
+          itemHandle.addEventListener("dragstart", (e) => {
+            e.stopPropagation();
+            dragState = { type: "task", catName: cat, taskId: item.id };
+            row.classList.add("dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", `task:${item.id}`);
+            }
+          });
+
+          itemHandle.addEventListener("dragend", () => {
+            clearDragHighlights();
+            dragState = { type: null, catName: null, taskId: null };
+          });
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(item.checked);
+          checkbox.onchange = () => toggleTask(item.id);
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = item.checked ? "done-text" : "";
+          titleSpan.textContent = item.title;
+
+          const cycleSpan = document.createElement("span");
+          cycleSpan.className = "cycle-tag";
+          cycleSpan.textContent = cycleLabel(item.cycle);
+
+          left.appendChild(itemHandle);
+          left.appendChild(checkbox);
+          left.appendChild(titleSpan);
+          left.appendChild(cycleSpan);
+
+          if (item.memo) {
+            const memoSpan = document.createElement("span");
+            memoSpan.className = "muted";
+            memoSpan.textContent = `(${item.memo})`;
+            left.appendChild(memoSpan);
+          }
+
+          const right = document.createElement("div");
+          right.className = "item-right";
+
+          const memoBtn = document.createElement("button");
+          memoBtn.className = "mini-btn";
+          memoBtn.textContent = "메모";
+          memoBtn.onclick = () => editTaskMemo(item.id);
+
+          const memoBox = document.createElement("span");
+          memoBox.id = `memo-box-${item.id}`;
+          memoBox.style.display = "none";
+          memoBox.style.gap = "4px";
+          memoBox.style.alignItems = "center";
+
+          const memoInput = document.createElement("input");
+          memoInput.id = `memo-input-${item.id}`;
+          memoInput.type = "text";
+          memoInput.placeholder = "한 줄 메모...";
+          memoInput.style.padding = "4px 8px";
+          memoInput.style.fontSize = "12px";
+          memoInput.style.width = "140px";
+
+          const memoSaveBtn = document.createElement("button");
+          memoSaveBtn.className = "mini-btn";
+          memoSaveBtn.textContent = "저장";
+          memoSaveBtn.onclick = () => saveTaskMemo(item.id);
+
+          memoBox.appendChild(memoInput);
+          memoBox.appendChild(memoSaveBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger-btn";
+          delBtn.textContent = "삭제";
+          delBtn.onclick = () => removeTask(item.id);
+
+          right.appendChild(memoBtn);
+          right.appendChild(memoBox);
+          right.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          listWrap.appendChild(row);
+        });
+
+        box.appendChild(listWrap);
+        board.appendChild(box);
       });
 
-      render();
-    })();
+      renderCatManager();
+      renderCalendar();
+      updateStorageStatusText();
+
+      const logBox = document.getElementById("logBox");
+      const todayLogs = state.logs[todayStr()] || [];
+      logBox.innerHTML = todayLogs.length
+        ? todayLogs.map((l) => `<div class="log-item">${l}</div>`).join("")
+        : "오늘 기록된 로그가 없습니다.";
+    }
+
+    render();
   </script>
 </body>
 </html>
