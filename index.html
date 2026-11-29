@@ -164,6 +164,14 @@
       margin-bottom: 10px;
       border-bottom: 1px solid #f1f5f9;
     }
+    .cat-box.collapsed .cat-head {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .cat-box.collapsed .item-list {
+      display: none;
+    }
     .cat-title-wrap {
       display: flex;
       align-items: center;
@@ -193,6 +201,7 @@
       border-radius: 50%;
       background: var(--cat-color, #2563eb);
       display: inline-block;
+      flex-shrink: 0;
     }
     .cat-title { font-size: 16px; font-weight: 700; color: var(--text); }
     .cat-count {
@@ -271,7 +280,7 @@
     .cal-day {
       border: 1px solid var(--line);
       border-radius: 10px;
-      min-height: 64px;
+      min-height: 66px;
       padding: 6px;
       background: #fff;
       cursor: pointer;
@@ -286,6 +295,20 @@
     .cal-day.selected { outline: 2px solid var(--primary); }
     .cal-day.all-done { border-color: #86efac; background: #f0fdf4; }
     .cal-num { font-size: 12px; font-weight: 700; }
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      align-items: center;
+      margin: 2px 0;
+    }
+    .cal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+    }
     .cal-mark { font-size: 10px; color: var(--primary); font-weight: 600; line-height: 1.25; word-break: break-word; }
     .cal-mark.all-done-text { color: #15803d; }
     .cal-detail {
@@ -300,6 +323,17 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-top: 8px;
+    }
+    .detail-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      margin: 2px 4px 2px 0;
     }
     .log-item { padding: 4px 0; border-bottom: 1px dashed #eef2f6; }
     .log-item:last-child { border-bottom: none; }
@@ -349,7 +383,7 @@
           <option value="weekly">주간 (월요일 초기화)</option>
           <option value="weekday">요일 (매일 자정 초기화)</option>
         </select>
-        <input id="taskInput" placeholder="새 숙제/루틴 입력..." style="flex:1; min-width:180px;" />
+        <input id="taskInput" placeholder="새 숙제/루틴 입력 (Enter로 추가)..." style="flex:1; min-width:180px;" />
         <button class="primary" onclick="addTask()">+ 추가</button>
       </div>
 
@@ -366,7 +400,7 @@
       </div>
 
       <p class="muted" style="margin:10px 0 0;">
-        <strong>⋮⋮ 핸들 드래그</strong>로 카테고리·항목 순서 변경 · 항목 옆 <strong>메모</strong> 버튼으로 화면 내 메모 입력 · 프로필별 개별 저장 · <strong>기록 다운로드(.txt)</strong>와 <strong>백업(.json)</strong>으로 간편 저장
+        <strong>⋮⋮ 핸들 드래그</strong>로 카테고리·항목 순서 변경 · <strong>접기/펴기</strong>로 카테고리 접기 · <strong>Enter</strong>로 바로 추가 · 항목 옆 <strong>메모</strong> 버튼으로 화면 내 메모 입력
       </p>
       <div id="storageStatus" class="status-note"></div>
     </div>
@@ -408,6 +442,7 @@
     };
 
     let hideDone = false;
+    let collapsedCategories = {};
 
     function sanitizeProfile(raw) {
       return (raw || "")
@@ -471,6 +506,7 @@
         categoryColors: {
           "아주르 프로밀리아": "#2563eb"
         },
+        collapsedCategories: {},
         tasks: [
           { id: 1, category: "아주르 프로밀리아", cycle: "daily", title: "일일 의뢰 완료", checked: false, memo: "" },
           { id: 2, category: "아주르 프로밀리아", cycle: "daily", title: "일일 필드 소모", checked: false, memo: "" },
@@ -550,6 +586,7 @@
     }
 
     let state = loadState();
+    collapsedCategories = { ...(state.collapsedCategories || {}) };
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth(); // 0 ~ 11
     let selectedDate = todayStr();
@@ -576,6 +613,9 @@
         if (!Array.isArray(merged.categoryOrder)) {
           merged.categoryOrder = [];
         }
+        if (!merged.collapsedCategories || typeof merged.collapsedCategories !== "object") {
+          merged.collapsedCategories = {};
+        }
         if (!merged.logs || typeof merged.logs !== "object") merged.logs = {};
         if (!merged.dailyHistory || typeof merged.dailyHistory !== "object") merged.dailyHistory = {};
         return merged;
@@ -586,6 +626,7 @@
 
     function saveState() {
       normalizeOrder();
+      state.collapsedCategories = { ...collapsedCategories };
       syncDaySnapshot(todayStr());
       try {
         writeStorageRaw(JSON.stringify(state));
@@ -616,6 +657,7 @@
       if (!confirm("현재 프로필의 항목과 메모를 기본 상태로 초기화할까요?\n(초기화 직전 상태는 1회 되돌릴 수 있습니다.)")) return;
       saveUndoSnapshot();
       state = defaultState();
+      collapsedCategories = { ...(state.collapsedCategories || {}) };
       recordLog("전체 초기화", "기본 상태로 복귀");
       saveState();
       render();
@@ -627,6 +669,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         state = { ...defaultState(), ...parsed };
+        collapsedCategories = { ...(state.collapsedCategories || {}) };
         clearUndoSnapshot();
         recordLog("직전 초기화 되돌리기", "이전 상태 복원 완료");
         saveState();
@@ -639,6 +682,7 @@
       const clean = setActiveProfile(inputEl.value);
       inputEl.value = clean;
       state = loadState();
+      collapsedCategories = { ...(state.collapsedCategories || {}) };
       saveState();
       render();
     }
@@ -647,12 +691,19 @@
       setActiveProfile("");
       document.getElementById("profileInput").value = "";
       state = loadState();
+      collapsedCategories = { ...(state.collapsedCategories || {}) };
       saveState();
       render();
     }
 
     function toggleHideDone() {
       hideDone = !hideDone;
+      render();
+    }
+
+    function toggleCategoryCollapse(categoryName) {
+      collapsedCategories[categoryName] = !collapsedCategories[categoryName];
+      saveState();
       render();
     }
 
@@ -665,8 +716,12 @@
         const items = state.tasks.filter((t) => t.category === cat);
         return items.length > 0 && items.every((t) => t.checked);
       });
+      const completedCategoryDetails = completedCategories.map((cat) => ({
+        name: cat,
+        color: getCategoryColor(cat)
+      }));
       const allCategoriesDone = activeCats.length > 0 && completedCategories.length === activeCats.length;
-      return { activeCats, completedCategories, allCategoriesDone };
+      return { activeCats, completedCategories, completedCategoryDetails, allCategoriesDone };
     }
 
     function syncDaySnapshot(dateKey) {
@@ -685,11 +740,12 @@
           category: t.category,
           cycle: t.cycle
         }));
-      const { completedCategories, allCategoriesDone } = computeCategoryCompletion();
+      const { completedCategories, completedCategoryDetails, allCategoriesDone } = computeCategoryCompletion();
       state.dailyHistory[dateKey] = {
         done,
         undone,
         completedCategories,
+        completedCategoryDetails,
         allCategoriesDone
       };
     }
@@ -717,6 +773,11 @@
       state.tasks.forEach((t) => {
         if (t.category === oldName) t.category = trimmed;
       });
+
+      if (collapsedCategories[oldName]) {
+        collapsedCategories[trimmed] = true;
+        delete collapsedCategories[oldName];
+      }
 
       state.categoryColors[trimmed] = state.categoryColors[trimmed] || currentColor;
       if (oldName !== "아주르 프로밀리아") {
@@ -1040,8 +1101,12 @@
             if (!Array.isArray(state.categoryOrder)) {
               state.categoryOrder = [];
             }
+            if (!state.collapsedCategories || typeof state.collapsedCategories !== "object") {
+              state.collapsedCategories = {};
+            }
             if (!state.logs || typeof state.logs !== "object") state.logs = {};
             if (!state.dailyHistory || typeof state.dailyHistory !== "object") state.dailyHistory = {};
+            collapsedCategories = { ...state.collapsedCategories };
             normalizeOrder();
             saveState();
             render();
@@ -1124,19 +1189,20 @@
       renderCalendar();
     }
 
-    function formatCategoryMark(completedCats, allDone, doneCnt, logCnt) {
-      if (allDone) {
-        return logCnt > 0 ? `전 카테고리 완료 · 로그 ${logCnt}` : "전 카테고리 완료";
+    function resolveCompletedDetails(hist, isToday, liveCatInfo) {
+      if (isToday) {
+        return liveCatInfo.completedCategoryDetails;
       }
-      if (Array.isArray(completedCats) && completedCats.length > 0) {
-        const first = completedCats[0];
-        const extra = completedCats.length - 1;
-        return extra > 0 ? `${first} 외 ${extra}개 완료` : `${first} 완료`;
+      if (hist && Array.isArray(hist.completedCategoryDetails) && hist.completedCategoryDetails.length > 0) {
+        return hist.completedCategoryDetails;
       }
-      if (doneCnt > 0 || logCnt > 0) {
-        return `완료 ${doneCnt} · 로그 ${logCnt}`;
+      if (hist && Array.isArray(hist.completedCategories) && hist.completedCategories.length > 0) {
+        return hist.completedCategories.map((name) => ({
+          name,
+          color: getCategoryColor(name)
+        }));
       }
-      return "";
+      return [];
     }
 
     function renderCalendar() {
@@ -1163,38 +1229,55 @@
       for (let day = 1; day <= lastDate; day++) {
         const dateKey = formatDate(new Date(calYear, calMonth, day));
         const hist = state.dailyHistory[dateKey];
-        const doneCnt = hist ? hist.done.length : (dateKey === today ? state.tasks.filter((t) => t.checked).length : 0);
+        const isToday = dateKey === today;
+        const doneCnt = hist ? hist.done.length : (isToday ? state.tasks.filter((t) => t.checked).length : 0);
         const logCnt = (state.logs[dateKey] || []).length;
-        const completedCats = dateKey === today
-          ? liveCatInfo.completedCategories
-          : (hist && Array.isArray(hist.completedCategories) ? hist.completedCategories : []);
-        const allDone = dateKey === today
+        const catDetails = resolveCompletedDetails(hist, isToday, liveCatInfo);
+        const allDone = isToday
           ? liveCatInfo.allCategoriesDone
           : Boolean(hist && hist.allCategoriesDone);
-        const markText = formatCategoryMark(completedCats, allDone, doneCnt, logCnt);
+
+        const dotsHtml = catDetails
+          .map((c) => `<span class="cal-dot" style="background:${c.color || DEFAULT_COLOR};" title="${c.name} 완료"></span>`)
+          .join("");
+
+        let markText = "";
+        if (allDone) {
+          markText = logCnt > 0 ? `전 카테고리 완료 · 로그 ${logCnt}` : "전 카테고리 완료";
+        } else if (doneCnt > 0 || logCnt > 0) {
+          markText = `완료 ${doneCnt} · 로그 ${logCnt}`;
+        }
 
         const cell = document.createElement("div");
         cell.className = "cal-day";
-        if (dateKey === today) cell.classList.add("today");
+        if (isToday) cell.classList.add("today");
         if (dateKey === selectedDate) cell.classList.add("selected");
         if (allDone) cell.classList.add("all-done");
 
         cell.innerHTML = `
           <span class="cal-num">${day}</span>
+          <span class="cal-dots">${dotsHtml}</span>
           <span class="cal-mark${allDone ? " all-done-text" : ""}">${markText}</span>
         `;
         cell.onclick = () => selectCalendarDate(dateKey);
         gridEl.appendChild(cell);
       }
 
-      const snap = selectedDate === today
+      const isSelectedToday = selectedDate === today;
+      const selectedHist = state.dailyHistory[selectedDate];
+      const snap = isSelectedToday
         ? {
             done: state.tasks.filter((t) => t.checked),
             undone: state.tasks.filter((t) => !t.checked),
-            completedCategories: liveCatInfo.completedCategories,
+            catDetails: liveCatInfo.completedCategoryDetails,
             allCategoriesDone: liveCatInfo.allCategoriesDone
           }
-        : (state.dailyHistory[selectedDate] || { done: [], undone: [], completedCategories: [], allCategoriesDone: false });
+        : {
+            done: (selectedHist && selectedHist.done) || [],
+            undone: (selectedHist && selectedHist.undone) || [],
+            catDetails: resolveCompletedDetails(selectedHist, false, liveCatInfo),
+            allCategoriesDone: Boolean(selectedHist && selectedHist.allCategoriesDone)
+          };
 
       const doneHtml = snap.done.length
         ? snap.done.map((x) => `<li>[${x.category}] ${x.title}${x.memo ? ` (${x.memo})` : ""}</li>`).join("")
@@ -1204,19 +1287,21 @@
         ? snap.undone.map((x) => `<li>[${x.category}] ${x.title}</li>`).join("")
         : `<li class="muted">미완료 항목 없음</li>`;
 
-      const catList = Array.isArray(snap.completedCategories) ? snap.completedCategories : [];
-      const catDoneHtml = snap.allCategoriesDone
-        ? `<div class="muted" style="color:#15803d; font-weight:600; margin-top:6px;">전 카테고리 완료 (${catList.join(", ")})</div>`
-        : (catList.length
-            ? `<ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${catList.map((c) => `<li>${c} 완료</li>`).join("")}</ul>`
-            : `<div class="muted" style="margin-top:6px;">완료된 카테고리 없음</div>`);
+      const catChipsHtml = snap.catDetails.length
+        ? `<div style="margin-top:6px;">${snap.catDetails
+            .map(
+              (c) =>
+                `<span class="detail-cat-chip"><span class="cal-dot" style="background:${c.color || DEFAULT_COLOR};"></span>${c.name}</span>`
+            )
+            .join("")}${snap.allCategoriesDone ? `<div class="muted" style="color:#15803d; font-weight:600; margin-top:4px;">전 카테고리 완료</div>` : ""}</div>`
+        : `<div class="muted" style="margin-top:6px;">완료된 카테고리 없음</div>`;
 
       detailEl.innerHTML = `
         <strong>${selectedDate} 상세 보기</strong>
         <div class="detail-cols">
           <div>
-            <div class="muted"><strong>카테고리 완료 (${catList.length})</strong></div>
-            ${catDoneHtml}
+            <div class="muted"><strong>카테고리 완료 (${snap.catDetails.length})</strong></div>
+            ${catChipsHtml}
           </div>
           <div>
             <div class="muted"><strong>한 일 (${snap.done.length})</strong></div>
@@ -1269,9 +1354,10 @@
         const checkedCount = allCatItems.filter((t) => t.checked).length;
         const dwItems = allCatItems.filter((t) => t.cycle === "daily" || t.cycle === "weekly");
         const allDwChecked = dwItems.length > 0 && dwItems.every((t) => t.checked);
+        const isCollapsed = Boolean(collapsedCategories[cat]);
 
         const box = document.createElement("div");
-        box.className = "cat-box";
+        box.className = `cat-box${isCollapsed ? " collapsed" : ""}`;
         box.style.setProperty("--cat-color", catColor);
         box.dataset.category = cat;
 
@@ -1351,6 +1437,12 @@
 
         const actions = document.createElement("div");
         actions.className = "cat-actions";
+
+        const collapseBtn = document.createElement("button");
+        collapseBtn.className = "mini-btn";
+        collapseBtn.textContent = isCollapsed ? "▼ 펴기" : "▲ 접기";
+        collapseBtn.onclick = () => toggleCategoryCollapse(cat);
+        actions.appendChild(collapseBtn);
 
         const colorPicker = document.createElement("input");
         colorPicker.type = "color";
@@ -1519,6 +1611,20 @@
         ? todayLogs.map((l) => `<div class="log-item">${l}</div>`).join("")
         : "오늘 기록된 로그가 없습니다.";
     }
+
+    document.getElementById("taskInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        addTask();
+      }
+    });
+
+    document.getElementById("catInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        addTask();
+      }
+    });
 
     render();
   </script>
